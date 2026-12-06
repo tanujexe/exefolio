@@ -6,6 +6,8 @@ import {
   Clock, 
   Tag, 
   ArrowRight,
+  Share2,
+  Check,
   Sparkles,
   FileText
 } from 'lucide-react';
@@ -13,7 +15,7 @@ import { Link } from 'react-router-dom';
 import { technicalNotes } from '../data/technicalNotes';
 import { useSEO } from '../hooks/useSEO';
 
-export function BlogPage({ onOpenNote }) {
+export function BlogPage() {
   useSEO({
     title: 'Engineering Blog & Notes',
     description:
@@ -24,6 +26,28 @@ export function BlogPage({ onOpenNote }) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleShareNote = async (e, note) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}/blog/${note.id}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: note.title, text: note.subtitle, url: shareUrl });
+        return;
+      } catch {
+        // Fallback to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(note.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // Ignore clipboard error
+    }
+  };
 
   const categories = ['All', ...Array.from(new Set(technicalNotes.map((n) => n.category)))];
 
@@ -108,10 +132,10 @@ export function BlogPage({ onOpenNote }) {
           </div>
         ) : (
           filteredNotes.map((note) => (
-            <article
+            <Link
               key={note.id}
-              onClick={() => onOpenNote && onOpenNote(note)}
-              className="group cursor-pointer p-5 sm:p-6 rounded-2xl bg-zinc-950/80 hover:bg-zinc-900/50 border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-3"
+              to={`/blog/${note.id}`}
+              className="block group p-5 sm:p-6 rounded-2xl bg-zinc-950/80 hover:bg-zinc-900/50 border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -123,9 +147,30 @@ export function BlogPage({ onOpenNote }) {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 text-xs font-mono text-zinc-400">
-                  <Clock className="w-3 h-3" />
-                  <span>{note.readTime}</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={(e) => handleShareNote(e, note)}
+                    title="Copy shareable link"
+                    className="inline-flex items-center gap-1 text-xs font-sans font-medium text-zinc-400 hover:text-white px-2 py-0.5 rounded-md bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 transition cursor-pointer"
+                  >
+                    {copiedId === note.id ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" />
+                        <span className="text-emerald-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3 h-3" />
+                        <span>Share</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="flex items-center gap-1 text-xs font-mono text-zinc-400">
+                    <Clock className="w-3 h-3" />
+                    <span>{note.readTime}</span>
+                  </div>
                 </div>
               </div>
 
@@ -154,7 +199,7 @@ export function BlogPage({ onOpenNote }) {
                   </span>
                 ))}
               </div>
-            </article>
+            </Link>
           ))
         )}
       </div>

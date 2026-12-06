@@ -19,6 +19,9 @@ const ProjectsPage = lazy(() =>
 const BlogPage = lazy(() =>
   import('./pages/BlogPage').then((m) => ({ default: m.BlogPage }))
 );
+const BlogPostPage = lazy(() =>
+  import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage }))
+);
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
@@ -170,6 +173,10 @@ export function App() {
                         onOpenNote={(note) => setActiveNote(note)}
                       />
                     }
+                  />
+                  <Route
+                    path="/blog/:slug"
+                    element={<BlogPostPage />}
                   />
                   <Route
                     path="/contact"

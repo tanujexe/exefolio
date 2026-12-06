@@ -25,6 +25,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://tanujagrawal.dev/blog/android-phone-linux-server</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://tanujagrawal.dev/projects/creatokite</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>

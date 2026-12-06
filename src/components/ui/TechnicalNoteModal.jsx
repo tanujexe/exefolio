@@ -41,7 +41,8 @@ export function TechnicalNoteModal({ note, onClose }) {
   if (!note) return null;
 
   function handleCopy() {
-    navigator.clipboard.writeText(window.location.href);
+    const shareUrl = `${window.location.origin}/blog/${note.id}`;
+    navigator.clipboard.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
