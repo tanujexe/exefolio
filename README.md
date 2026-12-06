@@ -1,73 +1,69 @@
-# Tanuj Agrawal — Personal Developer Portfolio (tanuj.exe)
+# Tanuj Agrawal — Personal Developer Portfolio (`tanuj.exe`)
 
-> **Recruiter-first, technically credible, visually distinctive developer portfolio** built with **React**, **Vite**, **Tailwind CSS**, and **React Router**.
+> A clean, responsive, and SEO-ready developer portfolio built with **React 19**, **Vite 8**, **Tailwind CSS v4**, **React Router 7**, and **Lenis**.
 
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-purple.svg)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8.svg)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Linted with oxlint](https://img.shields.io/badge/Linter-oxlint-orange.svg)](https://oxc.rs/)
 
 ---
 
-## ⚡ Overview
+## Highlights
 
-Designed and built specifically around **Tanuj Agrawal's verified resume** (B.Tech in Artificial Intelligence @ MITS Gwalior) and inspired by top-tier developer portfolios ([Arman Singh](https://armansingh.me), [Kartikey Verma](https://kartikeyverma.com), [Priyansh Soni](https://priyanshsoni.me)).
-
-### Key Highlights
-- **Recruiter Fast Mode (`30s Brief`)**: Dedicated modal giving recruiters role fit, verifiable proof points, 1-click email copy, and instant PDF download in under 30 seconds.
-- **Interactive Developer Terminal (`tanuj.exe`)**: Live terminal supporting `tanuj.exe --info`, `cat stack.json`, `cat projects.md`, and `npx tanujagrawal` with interactive copy.
-- **Bento Grid Architecture**: Asymmetrical cards showcasing Education at **MITS Gwalior** (2025–Present), **CreatoKite** live platform proof, **Hacksagon 2026 Hackathon** Top 15 Finalist, and **150+ Algorithmic Problems Solved (C++)**.
-- **Case-Study Deep Dives (`/projects/:slug`)**: Comprehensive architectural breakdowns separating Problem, Personal Contributions, Shipped Features, Technical Decisions, and Prototype Disclaimers.
-- **Command Palette (`Cmd + K` / `Ctrl + K`)**: Power-user navigation for instant searches, section jumps, and actions.
-- **Web-Readable & Downloadable Résumé**: In-browser formatted view + PDF download button + Print to PDF support.
+- **Dual Theme System**: Monochrome dark theme (`#000000`) and warm alabaster light theme (`#FAF7F2`) with synchronized theme-color meta tags.
+- **Typography**: `Outfit` for headings and titles, `Inter` for readable body copy and UI controls, `Great Vibes` for hero greetings, and `ui-monospace` reserved for code blocks and developer labels.
+- **Interactive Companions & Mascots**:
+  - `CuteCreature` greeting companion alongside time-of-day greetings.
+  - `HelloCompanion` in the hero header with ear-perk animations and a 1-minute + interactive emote cycle.
+  - Custom `PageLoader` (`Suspense` fallback + `/loader`) and `NotFoundPage` (`404`) featuring animated mascot illustrations.
+- **Responsive & Low-End Device Ready**: Desktop smooth scrolling via **Lenis**, native touch scrolling on mobile, and automatic reduced-motion / `low-end` optimizations.
+- **Command Palette (`Cmd + K` / `Ctrl + K`)**: Quick navigation, email copying, and résumé/theme actions.
+- **SEO & Metadata**: Route-level `useSEO` hook (`title`, `description`, Open Graph, Twitter cards, canonical URLs, `robots` / `noindex`), JSON-LD structured data, `sitemap.xml`, and `robots.txt`.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| **Frontend Core** | React 19, JavaScript (ES6+ / JSX), Vite |
-| **Styling & Design System** | Tailwind CSS v4, Custom CSS Tokens, Glassmorphism, Responsive Grid |
-| **Icons** | Lucide React + Custom Brand SVGs |
-| **Routing** | React Router DOM (`/`, `/projects`, `/projects/:slug`) |
-| **Interactions** | Canvas Confetti, Custom Clipboard Hooks, Live Gwalior IST Clock |
+| **Frontend** | React 19, JavaScript (ES6+ / JSX), Vite 8 |
+| **Styling** | Tailwind CSS v4 (`@tailwindcss/vite`), CSS custom properties |
+| **Routing** | React Router DOM 7 (`/`, `/about`, `/projects`, `/projects/:slug`, `/blog`, `/contact`, `/loader`) |
+| **Scrolling & UX** | Lenis smooth scroll, Canvas Confetti, custom clipboard & IST clock hooks |
+| **Icons** | `lucide-react`, `react-icons`, custom brand SVGs |
+| **Tooling** | `oxlint`, Vite production bundler |
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
-```
+```text
 ├── public/
-│   ├── favicon.svg             # Tech brand vector icon
-│   ├── resume.pdf              # Downloadable verified PDF résumé
-│   ├── robots.txt              # Search engine directives
-│   └── sitemap.xml             # XML sitemap for SEO
+│   ├── hero-companion*.png     # Hero companion layers (body + animated ears)
+│   ├── mascot-404.png          # 404 page mascot
+│   ├── mascot-loader-*.png     # Route loader mascots
+│   ├── robots.txt              # Crawler directives
+│   ├── sitemap.xml             # XML sitemap for SEO
+│   └── resume.pdf              # Downloadable résumé
 ├── src/
 │   ├── components/
 │   │   ├── layout/             # Navbar, Footer
-│   │   ├── projects/           # ProjectCard, CaseStudyModal
-│   │   └── ui/                 # CommandPalette, RecruiterDrawer, ResumeModal, TerminalWidget, TechBadge, Toast, Icons
+│   │   ├── projects/           # ProjectCard, ProjectPreviewMockup
+│   │   └── ui/                 # CuteCreature, HelloCompanion, PageLoader, CommandPalette,
+│   │                           # TechnicalNoteModal, TerminalWidget, RecruiterDrawer, ResumeModal, Icons
 │   ├── data/
-│   │   ├── personalInfo.js     # Contact, Education, verified metrics
-│   │   ├── projects.js         # CreatoKite, NirogyaSathi, E-Commerce Suite
-│   │   ├── skills.js           # Categorized technical ecosystem
-│   │   └── achievements.js     # Hacksagon 2026, 150+ DSA Problems Solved, Production Delivery
+│   │   ├── personalInfo.js     # Profile, education (MITS Gwalior), experience, links
+│   │   ├── projects.js         # CreatoKite, NirogyaSathi, E-Commerce & Inventory System
+│   │   ├── technicalNotes.js   # Engineering blog posts
+│   │   ├── skills.js           # Categorized skills
+│   │   └── achievements.js     # Hacksagon 2026, DSA & delivery highlights
 │   ├── hooks/
-│   │   ├── useCopyToClipboard.js # 1-click copy with toast & confetti
-│   │   └── useLocalTime.js       # Live Gwalior, India (IST) clock
-│   ├── pages/
-│   │   ├── HomePage.jsx
-│   │   ├── ProjectsPage.jsx
-│   │   ├── ProjectDetailPage.jsx
-│   │   └── NotFoundPage.jsx
-│   ├── sections/
-│   │   ├── Hero.jsx
-│   │   ├── AboutBento.jsx
-│   │   ├── ProjectsSection.jsx
-│   │   ├── SkillsSection.jsx
-│   │   ├── AchievementsSection.jsx
-│   │   └── ContactSection.jsx
+│   │   ├── useSEO.js           # Dynamic document title, meta, OG, canonical & robots tags
+│   │   ├── useCopyToClipboard.js
+│   │   └── useLocalTime.js     # Live Gwalior, India (IST) clock
+│   ├── pages/                  # HomePage, AboutPage, ProjectsPage, ProjectDetailPage, BlogPage, ContactPage, NotFoundPage
+│   ├── sections/               # Hero, AboutSection, AboutBento, ExperienceSection, ProjectsSection, EducationSection
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
@@ -78,39 +74,34 @@ Designed and built specifically around **Tanuj Agrawal's verified resume** (B.Te
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### 1. Prerequisites
-- **Node.js** v18+ (tested on Node v24.14.0)
+### Prerequisites
+- **Node.js** v18+
 - **npm** v9+
 
-### 2. Installation
+### Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Run Development Server
+### Run Development Server
 ```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 4. Build for Production
+### Lint & Production Build
 ```bash
+npm run lint
 npm run build
+npm run preview
 ```
-The optimized bundle will be generated in `dist/`.
 
 ---
 
-## 🌐 Deployed Projects & Links
+## Contact
 
-- **CreatoKite**: [https://creatokite.in/](https://creatokite.in/) (Live Production Agency Platform)
-- **GitHub**: [https://github.com/tanujexe](https://github.com/tanujexe)
-- **LinkedIn**: [https://www.linkedin.com/in/tanuj-agrawal-19b609378/](https://www.linkedin.com/in/tanuj-agrawal-19b609378/)
-- **Contact**: `tanujagrawal1432@gmail.com`
-
----
-
-## 📜 License
-Created by **Tanuj Agrawal** &copy; 2026. All rights reserved.
+- **Name**: Tanuj Agrawal
+- **GitHub**: [github.com/tanujexe](https://github.com/tanujexe)
+- **LinkedIn**: [linkedin.com/in/tanuj-agrawal-19b609378](https://www.linkedin.com/in/tanuj-agrawal-19b609378/)
+- **Email**: `tanujagrawal1432@gmail.com`
