@@ -72,10 +72,10 @@ export function AboutBento() {
         <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
       </div>
 
-      {/* Responsive Bento Grid: 1 col (<420px), 2 cols (420px–1023px), 4 cols (1024px+) */}
-      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Responsive Bento Grid: 2x2 on mobile/tablet, 4 cols on desktop (1024px+) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {/* Status card */}
-        <div className="group relative flex flex-col p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all duration-300 justify-between min-h-[120px] shadow-sm">
+        <div className="group relative flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200 transition-colors">
               <Zap className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
@@ -95,7 +95,7 @@ export function AboutBento() {
         </div>
 
         {/* Currently Reading: Zero to One by Peter Thiel */}
-        <div className="group relative overflow-hidden flex flex-col p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:border-amber-500/40 dark:hover:border-amber-500/35 transition-all duration-300 justify-between min-h-[120px] shadow-sm">
+        <div className="group relative overflow-hidden flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:border-amber-500/40 dark:hover:border-amber-500/35 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm">
           {/* Book Cover Background */}
           <img
             src="/zero-to-one-cover.png"
@@ -130,7 +130,7 @@ export function AboutBento() {
         </div>
 
         {/* Location card with Live Ticking IST Clock */}
-        <div className="group relative flex flex-col p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all duration-300 justify-between min-h-[120px] shadow-sm">
+        <div className="group relative flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-zinc-400 dark:hover:border-zinc-700 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200 transition-colors">
               <MapPin className="w-3.5 h-3.5 text-zinc-700 dark:text-zinc-300" />
@@ -168,7 +168,7 @@ export function AboutBento() {
           href="https://open.spotify.com/search/Kaahe%20Mose%20Garvit%20Priyansh"
           target="_blank"
           rel="noreferrer"
-          className="group relative flex flex-col p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/30 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-300 justify-between min-h-[120px] shadow-sm overflow-hidden"
+          className="group relative flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/30 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm overflow-hidden"
           title="Listen on Spotify"
         >
           {/* Top Bar with Headphones and Audio Wave */}
@@ -186,18 +186,18 @@ export function AboutBento() {
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center gap-3">
+          <div className="relative z-10 flex items-center gap-2 sm:gap-3">
             {/* Album Sleeve with Slide-Out Vinyl Record */}
             <div className="relative shrink-0">
-              <div className="absolute top-0.5 right-0 w-10 h-10 rounded-full bg-gradient-to-tr from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-700/60 shadow-md flex items-center justify-center translate-x-2.5 group-hover:translate-x-4 transition-transform duration-300 animate-[spin_5s_linear_infinite]">
-                <div className="w-6 h-6 rounded-full border border-zinc-700/40 flex items-center justify-center">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/80 border border-zinc-900" />
+              <div className="absolute top-0.5 right-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-zinc-950 via-zinc-900 to-zinc-950 border border-zinc-700/60 shadow-md flex items-center justify-center translate-x-2 sm:translate-x-2.5 group-hover:translate-x-3.5 sm:group-hover:translate-x-4 transition-transform duration-300 animate-[spin_5s_linear_infinite]">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full border border-zinc-700/40 flex items-center justify-center">
+                  <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-red-500/80 border border-zinc-900" />
                 </div>
               </div>
               <img
                 src="/music-kaahe-mose.jpg"
                 alt="Kaahe Mose - Garvit - Priyansh"
-                className="relative z-10 w-11 h-11 rounded-lg object-cover border border-zinc-300 dark:border-zinc-700/80 shrink-0 shadow-md group-hover:scale-102 transition-transform"
+                className="relative z-10 w-9 h-9 sm:w-11 sm:h-11 rounded-lg object-cover border border-zinc-300 dark:border-zinc-700/80 shrink-0 shadow-md group-hover:scale-102 transition-transform"
               />
             </div>
 
@@ -213,7 +213,7 @@ export function AboutBento() {
         </a>
 
         {/* Startup Card: (some thing special ) with Rotating Yellowish-Orange Border */}
-        <div className="min-[420px]:col-span-2 group relative p-[1.5px] rounded-xl amber-border-beam shadow-sm transition-all duration-300 flex flex-col justify-between min-h-[140px] hover:shadow-lg hover:shadow-amber-500/10">
+        <div className="col-span-2 group relative p-[1.5px] rounded-xl amber-border-beam shadow-sm transition-all duration-300 flex flex-col justify-between min-h-[140px] hover:shadow-lg hover:shadow-amber-500/10">
           {/* Inner Card Content */}
           <div className="relative z-10 flex flex-col p-4 rounded-[10.5px] bg-white dark:bg-[#0a0a0a] hover:bg-white dark:hover:bg-zinc-900/90 transition-colors duration-300 justify-between h-full flex-1 overflow-hidden">
             <div className="flex items-center justify-between mb-2">
@@ -251,7 +251,7 @@ export function AboutBento() {
         </div>
 
         {/* Learning System Design & Stealth Build */}
-        <div className="min-[420px]:col-span-2 group relative flex flex-col p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/30 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-300 justify-between min-h-[140px] shadow-sm overflow-hidden">
+        <div className="col-span-2 group relative flex flex-col p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/30 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-300 justify-between min-h-[140px] shadow-sm overflow-hidden">
           {/* Top Bar */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200 transition-colors">

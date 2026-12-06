@@ -133,8 +133,8 @@ export function BlogPostPage() {
 
       {/* Article Header */}
       <header className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-          <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-sans text-zinc-500 dark:text-zinc-400">
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">
             {note.category}
           </span>
           <span className="flex items-center gap-1">

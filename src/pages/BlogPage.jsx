@@ -86,9 +86,9 @@ export function BlogPage() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-sans font-medium text-zinc-400">
           <BookOpen className="w-3.5 h-3.5 text-zinc-300" />
-          <span>{technicalNotes.length} Articles</span>
+          <span>{technicalNotes.length} {technicalNotes.length === 1 ? 'Article' : 'Articles'}</span>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export function BlogPage() {
                   <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
                     {note.category}
                   </span>
-                  <span className="text-xs font-mono text-zinc-500">
+                  <span className="text-xs font-sans text-zinc-500">
                     {note.date}
                   </span>
                 </div>
@@ -167,7 +167,7 @@ export function BlogPage() {
                     )}
                   </button>
 
-                  <div className="flex items-center gap-1 text-xs font-mono text-zinc-400">
+                  <div className="flex items-center gap-1 text-xs font-sans text-zinc-400">
                     <Clock className="w-3 h-3" />
                     <span>{note.readTime}</span>
                   </div>

@@ -1,21 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Menu,
   X,
   FileText,
-  Sparkles,
   Sun,
   Moon,
-  ExternalLink
+  ExternalLink,
+  ArrowUpRight
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { personalInfo } from '../../data/personalInfo';
 
-export function Navbar({ onOpenCommand, onOpenResume, onOpenRecruiter }) {
+export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { isDark, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const navLinks = [
     { label: 'About', to: '/about' },
@@ -25,7 +40,8 @@ export function Navbar({ onOpenCommand, onOpenResume, onOpenRecruiter }) {
   ];
 
   return (
-    <header className="sticky top-3 z-40 w-full flex flex-col items-center px-3 sm:px-4 transition-all">
+    <>
+    <header className="sticky top-3 z-50 w-full flex flex-col items-center px-3 sm:px-4 transition-all">
       <div className="w-full max-w-3xl lg:max-w-4xl h-14 flex items-center justify-between px-4 sm:px-6 rounded-full border backdrop-blur-md bg-[#FFFDF9]/85 dark:bg-black/85 border-[#E6DFD3] dark:border-zinc-800 shadow-[0_4px_20px_-2px_rgba(41,37,36,0.06)] dark:shadow-[0_4px_25px_-2px_rgba(0,0,0,0.6)] transition-all duration-300">
         {/* Brand */}
         <Link
@@ -43,8 +59,8 @@ export function Navbar({ onOpenCommand, onOpenResume, onOpenRecruiter }) {
           <span className="font-semibold text-zinc-900 dark:text-white">tanuj.exe</span>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center space-x-7 text-sm font-inter font-medium">
+        {/* Desktop Nav Links with Animated Pill & Underline */}
+        <nav className="hidden md:flex items-center space-x-2 text-sm font-inter font-medium">
           {navLinks.map((link) => {
             const isActive = location.pathname === link.to ||
               (link.to === '/projects' && location.pathname.startsWith('/project'));
@@ -53,9 +69,9 @@ export function Navbar({ onOpenCommand, onOpenResume, onOpenRecruiter }) {
               <Link
                 key={link.label}
                 to={link.to}
-                className={`py-1 transition-all border-b-2 ${isActive
-                  ? 'text-zinc-950 dark:text-white border-zinc-950 dark:border-white font-bold'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border-transparent'
+                className={`relative px-3 py-1.5 rounded-full transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 after:content-[''] after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-[2px] after:rounded-full after:bg-zinc-950 dark:after:bg-white after:transition-transform after:duration-300 after:origin-center ${isActive
+                  ? 'text-zinc-950 dark:text-white font-semibold bg-zinc-100/80 dark:bg-zinc-900/70 after:scale-x-100'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100/60 dark:hover:bg-zinc-900/50 after:scale-x-0 hover:after:scale-x-100'
                   }`}
               >
                 {link.label}
@@ -96,60 +112,68 @@ export function Navbar({ onOpenCommand, onOpenResume, onOpenRecruiter }) {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 rounded-full text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition"
+            className="md:hidden p-1.5 rounded-full text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all duration-200 active:scale-90 cursor-pointer"
             aria-label="Toggle Menu"
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className={`block transition-transform duration-300 ${mobileMenuOpen ? 'rotate-90' : 'rotate-0'}`}>
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </span>
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="w-full max-w-3xl lg:max-w-4xl mt-2 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-black/95 backdrop-blur-md px-5 py-4 space-y-3 font-inter text-sm md:hidden shadow-xl animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="flex flex-col space-y-2">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.to ||
+    {/* Full-Screen Glass Overlay Mobile Menu */}
+    <div
+      aria-hidden={!mobileMenuOpen}
+      className={`fixed inset-0 z-40 md:hidden flex flex-col justify-between px-6 pt-24 pb-8 backdrop-blur-xl bg-[#FAF7F2]/92 dark:bg-black/90 transition-all duration-300 ease-out ${
+        mobileMenuOpen
+          ? 'opacity-100 scale-100 pointer-events-auto'
+          : 'opacity-0 scale-95 pointer-events-none'
+      }`}
+      onClick={() => setMobileMenuOpen(false)}
+    >
+      <nav
+        aria-label="Mobile Navigation"
+        className="flex flex-col space-y-3 my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {[{ label: 'Home', to: '/' }, ...navLinks].map((link, idx) => {
+          const isActive =
+            link.to === '/'
+              ? location.pathname === '/'
+              : location.pathname === link.to ||
                 (link.to === '/projects' && location.pathname.startsWith('/project'));
 
-              return (
-                <Link
-                  key={link.label}
-                  to={link.to}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`text-left py-2 px-3 rounded-lg transition ${isActive
-                    ? 'bg-zinc-100 dark:bg-zinc-900 text-black dark:text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-zinc-100/50 dark:hover:bg-zinc-900/50'
-                    }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              className="py-2 px-3 rounded-xl text-xs font-sans font-medium bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center gap-1.5"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-zinc-700" />}
-              <span>{isDark ? 'Light' : 'Dark'}</span>
-            </button>
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+          return (
+            <Link
+              key={link.label}
+              to={link.to}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 py-2 rounded-xl text-xs font-sans bg-zinc-950 dark:bg-white text-white dark:text-black font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
+              style={{ transitionDelay: mobileMenuOpen ? `${idx * 55}ms` : '0ms' }}
+              className={`group flex items-center justify-between py-3 px-4 rounded-2xl border transition-all duration-300 ease-out active:scale-[0.98] ${
+                mobileMenuOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+              } ${
+                isActive
+                  ? 'bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-black dark:border-white shadow-lg'
+                  : 'bg-white/60 dark:bg-zinc-900/50 text-zinc-800 dark:text-zinc-200 border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600'
+              }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Résumé</span>
-              <ExternalLink className="w-3 h-3 opacity-60" />
-            </a>
-          </div>
-        </div>
-      )}
-    </header>
+              <span className="font-display text-2xl font-bold tracking-tight">
+                {link.label}
+              </span>
+
+              <ArrowUpRight
+                className={`w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                  isActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100'
+                }`}
+              />
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+    </>
   );
 }

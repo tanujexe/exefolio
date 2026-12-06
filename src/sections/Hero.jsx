@@ -30,20 +30,20 @@ export function Hero({ onOpenResume }) {
   return (
     <section id="hero" className="pt-6 pb-4">
       {/* Top Header Row with Name on Left & Cute Character on Right */}
-      <div className="flex items-center justify-between gap-4 mb-5">
+      <div className="flex items-center justify-between gap-2 sm:gap-4 mb-5">
         <div className="min-w-0">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-2 font-space">
+          <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-2 font-space">
             Tanuj Agrawal
           </h1>
 
           {/* Subtitle with terminal prompt */}
-          <div className="text-sm sm:text-lg text-zinc-600 dark:text-zinc-400 font-sans flex items-center">
-            <span className="mr-2 text-zinc-400 dark:text-zinc-600 font-mono font-bold">&gt;</span>
+          <div className="text-[13px] min-[400px]:text-sm sm:text-lg text-zinc-600 dark:text-zinc-400 font-sans flex items-center">
+            <span className="mr-1.5 sm:mr-2 text-zinc-400 dark:text-zinc-600 font-mono font-bold">&gt;</span>
             <span className="text-zinc-800 dark:text-zinc-200 font-medium">B.Tech AI Student &bull; Full-Stack Builder</span>
           </div>
         </div>
 
-        <div className="mt-3 sm:mt-4 mr-2 sm:mr-6 shrink-0">
+        <div className="mt-2 sm:mt-4 mr-1 sm:mr-6 shrink-0">
           <HelloCompanion />
         </div>
       </div>
@@ -131,10 +131,10 @@ export function Hero({ onOpenResume }) {
         </div>
 
         {/* Primary CTAs */}
-        <div className="flex items-center gap-2 ml-auto sm:ml-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-2 pt-1 sm:pt-0">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-sans font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition"
+            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-sans font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition active:scale-95"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Contact</span>
@@ -144,7 +144,7 @@ export function Hero({ onOpenResume }) {
             href={personalInfo.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-semibold bg-white text-black hover:bg-zinc-200 transition shadow-sm active:scale-95 cursor-pointer"
+            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-sans font-semibold bg-white text-black hover:bg-zinc-200 transition shadow-sm active:scale-95 cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>View Résumé</span>
