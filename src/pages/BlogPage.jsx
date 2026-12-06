@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+import { 
+  ArrowLeft, 
+  Search, 
+  BookOpen, 
+  Clock, 
+  Tag, 
+  ArrowRight,
+  Sparkles,
+  FileText
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { technicalNotes } from '../data/technicalNotes';
+
+export function BlogPage({ onOpenNote }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categories = ['All', 'AI Systems', 'Databases', 'Web Infrastructure', 'Computer Science'];
+
+  const filteredNotes = technicalNotes.filter((note) => {
+    const matchesCategory = selectedCategory === 'All' || note.category === selectedCategory;
+    const matchesSearch = 
+      note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      note.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      note.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      note.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    return matchesCategory && matchesSearch;
+  });
+
+  return (
+    <div className="py-8 space-y-8 w-full">
+      {/* Top Breadcrumb */}
+      <div>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-zinc-400 hover:text-white transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-800 pb-6">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-2">
+            Engineering Journal
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 font-sans">
+            First-principles architectural notes on AI triage, database ACID transactions, and cache locality.
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
+          <BookOpen className="w-3.5 h-3.5 text-zinc-300" />
+          <span>{technicalNotes.length} Articles</span>
+        </div>
+      </div>
+
+      {/* Search and Category Filter Toolbar */}
+      <div className="space-y-3">
+        {/* Search input */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search engineering notes by title, topic, or keyword..."
+            className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/80 border border-zinc-800 rounded-xl text-xs sm:text-sm font-sans text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600 transition"
+          />
+        </div>
+
+        {/* Category Pills */}
+        <div className="flex flex-wrap gap-1.5 font-sans text-xs">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3 py-1 rounded-lg border transition-colors ${
+                selectedCategory === cat
+                  ? 'bg-white text-black font-semibold border-white'
+                  : 'bg-zinc-950/80 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Notes List */}
+      <div className="space-y-4">
+        {filteredNotes.length === 0 ? (
+          <div className="p-8 text-center rounded-2xl bg-zinc-950/40 border border-zinc-800 text-zinc-500 font-sans text-xs sm:text-sm">
+            No engineering notes found matching "{searchQuery}".
+          </div>
+        ) : (
+          filteredNotes.map((note) => (
+            <article
+              key={note.id}
+              onClick={() => onOpenNote && onOpenNote(note)}
+              className="group cursor-pointer p-5 sm:p-6 rounded-2xl bg-zinc-950/80 hover:bg-zinc-900/50 border border-zinc-800/80 hover:border-zinc-700 transition-all space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
+                    {note.category}
+                  </span>
+                  <span className="text-xs font-mono text-zinc-500">
+                    {note.date}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 text-xs font-mono text-zinc-400">
+                  <Clock className="w-3 h-3" />
+                  <span>{note.readTime}</span>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-zinc-100 group-hover:text-white transition-colors flex items-center justify-between">
+                  <span>{note.title}</span>
+                  <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-1 transition-all shrink-0 ml-2" />
+                </h2>
+                <p className="text-xs sm:text-sm font-sans text-zinc-400 mt-0.5">
+                  {note.subtitle}
+                </p>
+              </div>
+
+              <p className="text-xs text-zinc-300 leading-relaxed font-sans">
+                {note.summary}
+              </p>
+
+              {/* Tags */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {note.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900/80 text-zinc-400 border border-zinc-800/60"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
