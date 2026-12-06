@@ -11,12 +11,21 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { technicalNotes } from '../data/technicalNotes';
+import { useSEO } from '../hooks/useSEO';
 
 export function BlogPage({ onOpenNote }) {
+  useSEO({
+    title: 'Engineering Blog & Notes',
+    description:
+      'Hands-on engineering blog by Tanuj Agrawal covering turning an old Android phone into a Linux server with Termux, SSH, Tailscale, Cloudflare Tunnels, and tmux.',
+    canonical: 'https://tanujagrawal.dev/blog',
+    type: 'blog',
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = ['All', 'AI Systems', 'Databases', 'Web Infrastructure', 'Computer Science'];
+  const categories = ['All', ...Array.from(new Set(technicalNotes.map((n) => n.category)))];
 
   const filteredNotes = technicalNotes.filter((note) => {
     const matchesCategory = selectedCategory === 'All' || note.category === selectedCategory;
@@ -49,7 +58,7 @@ export function BlogPage({ onOpenNote }) {
             Engineering Journal
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400 font-sans">
-            First-principles architectural notes on AI triage, database ACID transactions, and cache locality.
+            Hands-on notes on Linux, networking, self-hosting, and building infrastructure from first principles.
           </p>
         </div>
 

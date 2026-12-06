@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FolderGit2 } from 'lucide-react';
+import { useSEO } from '../hooks/useSEO';
 
 const LOST_QUOTES = [
   { text: 'Uh oh! Wrong turn?', emote: '😵‍💫' },
@@ -10,6 +11,12 @@ const LOST_QUOTES = [
 ];
 
 export function NotFoundPage() {
+  useSEO({
+    title: '404 — Page Not Found',
+    description: 'The requested page could not be found on Tanuj Agrawal portfolio.',
+    noindex: true,
+  });
+
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [isBooped, setIsBooped] = useState(false);
 

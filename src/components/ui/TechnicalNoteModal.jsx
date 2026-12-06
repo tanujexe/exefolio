@@ -1,6 +1,30 @@
 import React, { useEffect } from 'react';
 import { X, Clock, Calendar, Tag, BookOpen, Share2, Check } from 'lucide-react';
 
+function renderInlineFormatting(text) {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={i}
+          className="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-200 border border-zinc-800 font-mono text-[11px]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
 export function TechnicalNoteModal({ note, onClose }) {
   const [copied, setCopied] = React.useState(false);
 
@@ -95,7 +119,7 @@ export function TechnicalNoteModal({ note, onClose }) {
                   <ul key={idx} className="space-y-1.5 list-disc pl-5 text-zinc-300">
                     {items.map((item, iIdx) => (
                       <li key={iIdx}>
-                        {item.replace(/^[0-9]+\.\s+|^-\s+/, '')}
+                        {renderInlineFormatting(item.replace(/^[0-9]+\.\s+|^-\s+/, ''))}
                       </li>
                     ))}
                   </ul>
@@ -103,7 +127,7 @@ export function TechnicalNoteModal({ note, onClose }) {
               }
               return (
                 <p key={idx} className="text-zinc-300 leading-relaxed">
-                  {paragraph}
+                  {renderInlineFormatting(paragraph)}
                 </p>
               );
             })}

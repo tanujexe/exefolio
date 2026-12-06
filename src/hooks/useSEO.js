@@ -1,44 +1,45 @@
 import { useEffect } from 'react';
 
+function setMetaTag(selector, attrName, attrValue, content) {
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
 /**
  * useSEO
- * Dynamically updates document.title, meta descriptions, Open Graph tags,
- * and canonical links during client-side navigation.
+ * Dynamically updates document.title, meta descriptions, robots directives,
+ * Open Graph / Twitter tags, and canonical links during client-side navigation.
  */
-export function useSEO({ title, description, canonical }) {
+export function useSEO({ title, description, canonical, type = 'website', noindex = false }) {
   useEffect(() => {
-    // 1. Dynamic document title
     const fullTitle = title
       ? `${title} — Tanuj Agrawal`
       : 'Tanuj Agrawal — AI Engineering Student & Full-Stack Developer';
     document.title = fullTitle;
 
-    // 2. Meta description & social descriptions
     if (description) {
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.name = 'description';
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.content = description;
-
-      let ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) ogDesc.content = description;
-
-      let twDesc = document.querySelector('meta[name="twitter:description"]');
-      if (twDesc) twDesc.content = description;
+      setMetaTag('meta[name="description"]', 'name', 'description', description);
+      setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
+      setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     }
 
-    // 3. Open Graph & Twitter Titles
-    let ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.content = fullTitle;
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', fullTitle);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
+    setMetaTag('meta[property="og:type"]', 'property', 'og:type', type);
 
-    let twTitle = document.querySelector('meta[name="twitter:title"]');
-    if (twTitle) twTitle.content = fullTitle;
+    const robotsValue = noindex
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    setMetaTag('meta[name="robots"]', 'name', 'robots', robotsValue);
+    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', robotsValue);
 
-    // 4. Canonical link
     if (canonical) {
+      setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonical);
       let canonLink = document.querySelector('link[rel="canonical"]');
       if (!canonLink) {
         canonLink = document.createElement('link');
@@ -47,5 +48,5 @@ export function useSEO({ title, description, canonical }) {
       }
       canonLink.href = canonical;
     }
-  }, [title, description, canonical]);
+  }, [title, description, canonical, type, noindex]);
 }
