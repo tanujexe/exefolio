@@ -190,18 +190,18 @@ export function AboutPage() {
       {/* 2. 3-Column Minimal Stats Strip */}
       <RevealSection>
         <section className="relative space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div className="space-y-2 sm:space-y-2.5">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">experience</span>
                 <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
               </div>
-              <p className="font-display text-xl font-medium text-zinc-950 dark:text-white">
+              <p className="font-display text-lg sm:text-xl font-medium text-zinc-950 dark:text-white">
                 CreatoKite
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="hidden sm:block space-y-2.5">
               <div className="flex items-center gap-3">
                 <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">location</span>
                 <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
@@ -211,12 +211,12 @@ export function AboutPage() {
               </p>
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-3">
+            <div className="space-y-2 sm:space-y-2.5">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">open for work</span>
                 <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
               </div>
-              <p className="font-display text-xl font-medium text-zinc-950 dark:text-white inline-flex items-center gap-2">
+              <p className="font-display text-lg sm:text-xl font-medium text-zinc-950 dark:text-white inline-flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
                 <span>Available</span>
               </p>
@@ -362,18 +362,18 @@ export function AboutPage() {
                   {group.category}
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-9">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-10 gap-y-6 sm:gap-y-9">
                   {group.skills.map((skill) => {
                     const level = SKILL_LEVEL[skill.name] ?? 2;
                     return (
-                      <div key={skill.name} className="group/skill flex flex-col gap-3">
-                        <div className="w-11 h-11 flex items-center justify-start transition-transform duration-300 group-hover/skill:scale-110">
-                          <TechIcon name={skill.name} className="w-9 h-9" />
+                      <div key={skill.name} className="group/skill flex flex-col gap-2 sm:gap-3 min-w-0">
+                        <div className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-start transition-transform duration-300 group-hover/skill:scale-110">
+                          <TechIcon name={skill.name} className="w-8 h-8 sm:w-9 sm:h-9" />
                         </div>
 
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-3">
-                            <h4 className="font-display text-lg font-medium tracking-tight text-zinc-950 dark:text-white">
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1.5 sm:gap-3">
+                            <h4 className="font-display text-base sm:text-lg font-medium tracking-tight text-zinc-950 dark:text-white truncate">
                               {skill.name}
                             </h4>
                             <div
@@ -383,11 +383,10 @@ export function AboutPage() {
                               {[1, 2, 3].map((dot) => (
                                 <span
                                   key={dot}
-                                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                                    level >= dot
-                                      ? 'bg-zinc-950 dark:bg-white'
-                                      : 'border border-zinc-300 dark:border-[#333333]'
-                                  }`}
+                                  className={`w-1.5 h-1.5 rounded-full transition-colors ${level >= dot
+                                    ? 'bg-zinc-950 dark:bg-white'
+                                    : 'border border-zinc-300 dark:border-[#333333]'
+                                    }`}
                                 />
                               ))}
                             </div>

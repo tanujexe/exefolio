@@ -77,10 +77,10 @@ export function Footer() {
       aria-label="Site footer"
       className="w-full mt-20 pt-10 border-t border-zinc-200 dark:border-zinc-800/80 overflow-hidden"
     >
-      {/* Top 3-column Info Row: Email | CTA | Social */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-6 items-start">
+      {/* Top Info Row: Email + CTA on Left & Vertical Social on Right for mobile/tablet, 3-col on desktop */}
+      <div className="grid grid-cols-[1fr_auto] lg:grid-cols-3 gap-x-6 gap-y-6 items-start">
         {/* Email */}
-        <div className="space-y-2">
+        <div className="col-start-1 row-start-1 space-y-2 min-w-0">
           <span className="block text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
             Email
           </span>
@@ -93,7 +93,7 @@ export function Footer() {
         </div>
 
         {/* Quick Inquiry CTA */}
-        <div className="space-y-2">
+        <div className="col-start-1 row-start-2 lg:col-start-2 lg:row-start-1 space-y-2">
           <span className="block text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
             Wanna ask something?
           </span>
@@ -106,12 +106,12 @@ export function Footer() {
           </Link>
         </div>
 
-        {/* Social Circular Badges */}
-        <div className="space-y-2.5 sm:justify-self-end">
+        {/* Social Circular Badges (2x2 Grid on mobile/tablet, Horizontal row on desktop) */}
+        <div className="col-start-2 row-start-1 row-span-2 lg:col-start-3 lg:row-span-1 justify-self-end space-y-2.5 flex flex-col items-end lg:items-start">
           <span className="block text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
             Social
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 lg:flex lg:flex-row items-center gap-2.5">
             {SOCIAL_LINKS.map((item) => {
               const Icon = item.icon;
               const isExternal = item.external !== false;
