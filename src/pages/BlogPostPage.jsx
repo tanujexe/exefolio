@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  Eye,
   Tag,
   Share2,
   Check,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { technicalNotes } from '../data/technicalNotes';
 import { useSEO } from '../hooks/useSEO';
+import { useRealtimeCounter } from '../hooks/useRealtimeCounter';
 
 function renderInlineFormatting(text) {
   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
@@ -41,6 +43,9 @@ export function BlogPostPage() {
   const [copied, setCopied] = useState(false);
 
   const note = technicalNotes.find((n) => n.id === slug);
+  const views = useRealtimeCounter(note ? `counters/blogs/${note.id}` : null, {
+    increment: Boolean(note),
+  });
 
   useSEO({
     title: note ? note.title : 'Article Not Found',
@@ -146,6 +151,15 @@ export function BlogPostPage() {
             <Clock className="w-3 h-3" />
             {note.readTime}
           </span>
+          {views !== null && (
+            <>
+              <span>&bull;</span>
+              <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300 font-medium">
+                <Eye className="w-3 h-3 text-emerald-500" />
+                {views.toLocaleString()} {views === 1 ? 'view' : 'views'}
+              </span>
+            </>
+          )}
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-bold text-zinc-950 dark:text-white tracking-tight font-display leading-snug">

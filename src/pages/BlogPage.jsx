@@ -4,6 +4,7 @@ import {
   Search, 
   BookOpen, 
   Clock, 
+  Eye,
   Tag, 
   ArrowRight,
   Share2,
@@ -14,6 +15,18 @@ import {
 import { Link } from 'react-router-dom';
 import { technicalNotes } from '../data/technicalNotes';
 import { useSEO } from '../hooks/useSEO';
+import { useRealtimeCounter } from '../hooks/useRealtimeCounter';
+
+function BlogViewCount({ noteId }) {
+  const views = useRealtimeCounter(`counters/blogs/${noteId}`, { increment: false });
+  if (views === null) return null;
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-sans text-zinc-400">
+      <Eye className="w-3 h-3 text-emerald-500" />
+      <span>{views.toLocaleString()}</span>
+    </span>
+  );
+}
 
 export function BlogPage() {
   useSEO({
@@ -166,6 +179,8 @@ export function BlogPage() {
                       </>
                     )}
                   </button>
+
+                  <BlogViewCount noteId={note.id} />
 
                   <div className="flex items-center gap-1 text-xs font-sans text-zinc-400">
                     <Clock className="w-3 h-3" />

@@ -1,9 +1,10 @@
 import React from 'react';
-import { ArrowUp, ArrowUpRight, FileText, Mail } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Eye, FileText, Mail } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GithubIcon, LinkedinIcon } from '../ui/Icons';
 import { personalInfo } from '../../data/personalInfo';
 import { useLocalTime } from '../../hooks/useLocalTime';
+import { useRealtimeCounter } from '../../hooks/useRealtimeCounter';
 
 const MENU_ITEMS = [
   { label: 'Home', to: '/' },
@@ -40,6 +41,7 @@ const SOCIAL_LINKS = [
 
 export function Footer() {
   const localTime = useLocalTime();
+  const siteVisits = useRealtimeCounter('counters/siteVisits', { increment: true });
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -168,7 +170,16 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-3 text-xs font-sans text-zinc-500 dark:text-zinc-500">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 text-xs font-sans text-zinc-500 dark:text-zinc-500">
+          {siteVisits !== null && (
+            <span
+              title="Live total website visits"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium"
+            >
+              <Eye className="w-3.5 h-3.5 text-emerald-500" />
+              <span>{siteVisits.toLocaleString()} {siteVisits === 1 ? 'visit' : 'visits'}</span>
+            </span>
+          )}
           <span>
             &copy; 2026 {personalInfo.name}
             {localTime ? ` • ${localTime}` : ''}
