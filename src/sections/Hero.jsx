@@ -59,7 +59,7 @@ export function Hero({ onOpenResume }) {
         <li className="flex items-start gap-2.5">
           <span className="text-zinc-900 dark:text-white font-bold select-none text-base leading-snug shrink-0">•</span>
           <span>
-            I’m <strong className="font-bold text-zinc-950 dark:text-white font-space">Tanuj Agrawal</strong> – an{' '}
+            I’m an{' '}
             <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
               AI Student
             </span>{' '}
