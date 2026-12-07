@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowUpRight, ExternalLink, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { personalInfo } from '../data/personalInfo';
@@ -53,92 +53,21 @@ function CrosshairTarget({ className = '' }) {
   );
 }
 
-function InteractiveLanyardCard() {
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  function handleMouseMove(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rotateX: (0.5 - y) * 16,
-      rotateY: (x - 0.5) * 18,
-      glareX: x * 100,
-      glareY: y * 100,
-    });
-  }
-
-  function handleMouseLeave() {
-    setIsHovered(false);
-    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
-  }
-
+function SimpleGreetingVisual({ compact = false }) {
   return (
-    <div className="flex flex-col items-center select-none">
-      {/* Lanyard Strap + Metal Clip */}
-      <div className="w-7 h-10 bg-gradient-to-b from-zinc-300/60 via-zinc-400/70 to-zinc-500/80 dark:from-zinc-800/40 dark:via-zinc-800 dark:to-zinc-700 rounded-t-sm border-x border-zinc-300/60 dark:border-zinc-700/60" />
-      <div className="w-9 h-3 rounded-sm bg-zinc-400 dark:bg-zinc-600 border border-zinc-500/40 shadow-sm -mt-0.5 z-10 flex items-center justify-center">
-        <div className="w-4 h-1 rounded-full bg-zinc-200 dark:bg-zinc-900" />
-      </div>
-
-      {/* 3D Tiltable ID Pass */}
+    <div className="flex items-center justify-center select-none shrink-0">
       <div
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          transform: `perspective(900px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale(${isHovered ? 1.02 : 1})`,
-          transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.5s cubic-bezier(0.33, 1, 0.68, 1)',
-        }}
-        className="relative -mt-1 w-56 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl p-4 shadow-2xl overflow-hidden cursor-grab active:cursor-grabbing"
+        className={
+          compact
+            ? 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800/90 bg-[#101218] shadow-md'
+            : 'w-44 h-44 xl:w-52 xl:h-52 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800/90 bg-[#101218] shadow-xl transition-transform duration-300 hover:scale-[1.03]'
+        }
       >
-        {/* Dynamic Specular Glare */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: isHovered ? 0.22 : 0,
-            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.85), transparent 60%)`,
-          }}
+        <img
+          src="https://media1.tenor.com/m/tZjlOSqDtmEAAAAC/ackerman-levi-rage.gif"
+          alt="Levi Ackerman animated GIF"
+          className="w-full h-full object-cover object-center"
         />
-
-        {/* Lanyard Slot Punch */}
-        <div className="mx-auto w-10 h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 mb-3" />
-
-        {/* Pass Header */}
-        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 dark:text-zinc-400 mb-3">
-          <span className="font-semibold text-zinc-900 dark:text-zinc-200">{personalInfo.handle}</span>
-          <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            ACTIVE
-          </span>
-        </div>
-
-        {/* Portrait */}
-        <div className="mx-auto w-24 h-24 rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-[#080808] mb-3 shadow-inner">
-          <img
-            src="/tanuj-editorial.jpg"
-            alt={personalInfo.name}
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-
-        {/* Identity */}
-        <div className="text-center space-y-1 mb-3">
-          <div className="font-display font-bold text-base text-zinc-950 dark:text-white tracking-tight">
-            {personalInfo.name}
-          </div>
-          <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-            B.Tech AI &bull; Full-Stack Dev
-          </div>
-        </div>
-
-        {/* Footer Barcode Strip */}
-        <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between font-mono text-[9px] text-zinc-400">
-          <span>MITS GWALIOR</span>
-          <span>ID // 2026</span>
-        </div>
       </div>
     </div>
   );
@@ -154,13 +83,18 @@ export function AboutPage() {
 
   return (
     <div className="pt-6 pb-8 space-y-14">
-      {/* 1. About Hero + Interactive Lanyard */}
+      {/* 1. About Hero + Greeting Visual */}
       <section className="relative">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          <div className="md:col-span-7 space-y-6">
-            <h1 className="font-display text-5xl sm:text-6xl font-medium tracking-[-0.04em] text-zinc-950 dark:text-white lowercase">
-              about
-            </h1>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex items-center gap-4">
+              <h1 className="font-display text-5xl sm:text-6xl font-medium tracking-[-0.04em] text-zinc-950 dark:text-white lowercase">
+                about
+              </h1>
+              <div className="lg:hidden">
+                <SimpleGreetingVisual compact />
+              </div>
+            </div>
 
             <p className="font-display text-xl sm:text-2xl font-normal leading-[1.35] tracking-[-0.025em] text-zinc-700 dark:text-zinc-300">
               i&apos;m an AI engineering student, full-stack developer, and problem solver obsessed
@@ -181,8 +115,8 @@ export function AboutPage() {
             </div>
           </div>
 
-          <div className="md:col-span-5 flex justify-center">
-            <InteractiveLanyardCard />
+          <div className="hidden lg:flex lg:col-span-5 justify-end">
+            <SimpleGreetingVisual />
           </div>
         </div>
       </section>
