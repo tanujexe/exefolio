@@ -13,6 +13,7 @@ import {
 import { personalInfo } from '../data/personalInfo';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSEO } from '../hooks/useSEO';
+import { submitContactForm } from '../lib/web3forms';
 
 export function ContactPage() {
   useSEO({
@@ -29,17 +30,27 @@ export function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const { copy, copiedText } = useCopyToClipboard();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
-    // Simulate sending message
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await submitContactForm({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject || `[Portfolio Inquiry] Message from ${formData.name}`,
+        message: formData.message,
+      });
       setSubmitted(true);
-    }, 600);
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -157,6 +168,12 @@ export function ContactPage() {
                   className="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors text-sm font-sans resize-none"
                 />
               </div>
+
+              {error && (
+                <p role="alert" className="text-xs text-red-500 font-medium">
+                  {error}
+                </p>
+              )}
 
               <button
                 type="submit"

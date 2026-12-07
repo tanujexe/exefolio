@@ -14,6 +14,7 @@ import { personalInfo } from '../data/personalInfo';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { Link } from 'react-router-dom';
 import { SocialHoverCard } from '../components/ui/SocialHoverCard';
+import { submitContactForm } from '../lib/web3forms';
 
 export function ContactSection({ onOpenResume }) {
   const { copiedText, copy } = useCopyToClipboard();
@@ -23,14 +24,34 @@ export function ContactSection({ onOpenResume }) {
     role: 'SDE Internship / Entry Role',
     message: ''
   });
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState({ type: '', text: '' });
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const subject = encodeURIComponent(`[Portfolio Inquiry] ${formData.role} - from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Hi Tanuj,\n\nName: ${formData.name}\nEmail: ${formData.email}\nTopic: ${formData.role}\n\nMessage:\n${formData.message}\n`
-    );
-    window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+    setLoading(true);
+    setResult({ type: '', text: '' });
+
+    try {
+      await submitContactForm({
+        name: formData.name,
+        email: formData.email,
+        subject: `[Portfolio Inquiry] ${formData.role} - from ${formData.name}`,
+        topic: formData.role,
+        message: formData.message,
+      });
+      setResult({ type: 'success', text: 'Message sent successfully!' });
+      setFormData({
+        name: '',
+        email: '',
+        role: 'SDE Internship / Entry Role',
+        message: ''
+      });
+    } catch (err) {
+      setResult({ type: 'error', text: err.message || 'Failed to send. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -154,13 +175,25 @@ export function ContactSection({ onOpenResume }) {
             />
           </div>
 
+          {result.text && (
+            <p
+              role="status"
+              className={`text-xs font-medium ${
+                result.type === 'success' ? 'text-emerald-400' : 'text-red-400'
+              }`}
+            >
+              {result.text}
+            </p>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-sans font-medium bg-white text-black hover:bg-zinc-200 transition"
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-sans font-medium bg-white text-black hover:bg-zinc-200 transition disabled:opacity-60 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Send Message</span>
+              <span>{loading ? 'Sending...' : 'Send Message'}</span>
             </button>
 
             <div className="flex items-center gap-2 text-zinc-400">
