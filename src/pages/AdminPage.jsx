@@ -285,8 +285,8 @@ export default function AdminPage() {
   const unreadCount = contacts.filter((c) => (c.status || 'unread') === 'unread').length;
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/85 backdrop-blur-md">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-black text-white overflow-x-clip">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-white/10 bg-black/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -324,10 +324,10 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
-        {/* Sidebar / Mobile Horizontal Tabs */}
-        <aside className="lg:col-span-3 min-w-0">
-          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 lg:mx-0 lg:px-0">
+      <div className="flex-1 lg:min-h-0 max-w-7xl w-full mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        {/* Left Section: Fixed Sidebar on Desktop / Horizontal Tabs on Mobile */}
+        <aside className="lg:col-span-3 min-w-0 pt-4 lg:py-6 lg:border-r lg:border-white/10 lg:pr-6 lg:overflow-y-auto">
+          <nav className="flex lg:flex-col gap-1.5 overflow-x-auto pb-3 lg:pb-0 border-b border-white/10 lg:border-b-0 -mx-4 px-4 lg:mx-0 lg:px-0">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -361,8 +361,8 @@ export default function AdminPage() {
           </nav>
         </aside>
 
-        {/* Main Workspace */}
-        <main className="lg:col-span-9 min-w-0 space-y-6">
+        {/* Right Section: Independently Scrollable Workspace on Desktop */}
+        <main className="lg:col-span-9 min-w-0 pb-8 lg:py-6 lg:overflow-y-auto lg:pr-2 space-y-6">
           {dataError && (
             <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-300">
               {dataError}
