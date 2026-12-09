@@ -29,11 +29,10 @@ function StatusBanner({ status, onClear }) {
   const isErr = status.type === 'error';
   return (
     <div
-      className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm border ${
-        isErr
-          ? 'bg-red-500/10 border-red-500/30 text-red-300'
-          : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-      }`}
+      className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm border ${isErr
+        ? 'bg-red-500/10 border-red-500/30 text-red-300'
+        : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+        }`}
     >
       <span>{status.text}</span>
       <button type="button" onClick={onClear} className="opacity-70 hover:opacity-100">
@@ -671,11 +670,10 @@ export function SkillsManager({ skills = [], onSaved }) {
               key={cat}
               type="button"
               onClick={() => setFilterCat(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                filterCat === cat
-                  ? 'bg-white text-black border-white font-medium'
-                  : 'border-white/10 text-white/60 hover:text-white'
-              }`}
+              className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${filterCat === cat
+                ? 'bg-white text-black border-white font-medium'
+                : 'border-white/10 text-white/60 hover:text-white'
+                }`}
             >
               {cat}
             </button>
@@ -1083,9 +1081,8 @@ export function ExperienceManager({ experiences = [], onSaved }) {
     setStatus(null);
     try {
       const { id, ...payload } = editing;
-      const period = `${payload.startDate || ''}${
-        payload.startDate ? ' – ' : ''
-      }${payload.currentlyWorking ? 'Present' : payload.endDate || ''}`;
+      const period = `${payload.startDate || ''}${payload.startDate ? ' – ' : ''
+        }${payload.currentlyWorking ? 'Present' : payload.endDate || ''}`;
       await upsertCollectionItem('experience', id || null, {
         ...payload,
         period: payload.period || period,
