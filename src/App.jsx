@@ -9,6 +9,7 @@ import { ScrollProgressBar } from './components/ui/ScrollProgressBar';
 import { AmbientLighting } from './components/ui/AmbientLighting';
 import { ClickGlowEffect } from './components/ui/ClickGlowEffect';
 import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
@@ -31,6 +32,7 @@ const ProjectDetailPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 const ResumeModal = lazy(() =>
   import('./components/ui/ResumeModal').then((m) => ({ default: m.ResumeModal }))
 );
@@ -119,128 +121,139 @@ export function App() {
 
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <ScrollToTop lenisRef={lenisRef} />
-        {/* Ambient atmospheric lighting & cursor spotlight */}
-        <AmbientLighting />
-
-        {/* Crazy interactive click glow-up burst effect */}
-        <ClickGlowEffect />
-
-        {/* Sarthak Sharma scroll progress bar */}
-        <ScrollProgressBar />
-
-        <div className="relative z-10 min-h-screen bg-transparent text-stone-900 dark:text-zinc-100 selection:bg-[#1C1917] selection:text-[#FAF7F2] dark:selection:bg-white dark:selection:text-black flex flex-col justify-between transition-colors duration-300">
-          {/* Navigation Bar */}
-          <Navbar
-            onOpenCommand={() => setCommandOpen(true)}
-            onOpenResume={() => setResumeOpen(true)}
-            onOpenRecruiter={() => setRecruiterOpen(true)}
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollToTop lenisRef={lenisRef} />
+          <AppContent
+            resumeOpen={resumeOpen}
+            setResumeOpen={setResumeOpen}
+            recruiterOpen={recruiterOpen}
+            setRecruiterOpen={setRecruiterOpen}
+            commandOpen={commandOpen}
+            setCommandOpen={setCommandOpen}
+            activeNote={activeNote}
+            setActiveNote={setActiveNote}
           />
-
-          {/* Main Routes Container (Responsive from 320px phones to large desktop monitors) */}
-          <div className="mx-auto w-full max-w-3xl lg:max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col pt-4 grow">
-            <main className="grow">
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  <Route
-                    path="/"
-                    element={
-                      <HomePage
-                        onOpenResume={() => setResumeOpen(true)}
-                        onOpenRecruiter={() => setRecruiterOpen(true)}
-                        onOpenCommand={() => setCommandOpen(true)}
-                        onOpenNote={(note) => setActiveNote(note)}
-                      />
-                    }
-                  />
-                  <Route
-                    path="/about"
-                    element={<AboutPage />}
-                  />
-                  <Route
-                    path="/projects"
-                    element={<ProjectsPage />}
-                  />
-                  <Route
-                    path="/project"
-                    element={<ProjectsPage />}
-                  />
-                  <Route
-                    path="/blog"
-                    element={
-                      <BlogPage
-                        onOpenNote={(note) => setActiveNote(note)}
-                      />
-                    }
-                  />
-                  <Route
-                    path="/blog/:slug"
-                    element={<BlogPostPage />}
-                  />
-                  <Route
-                    path="/contact"
-                    element={<ContactPage />}
-                  />
-                  <Route
-                    path="/projects/:slug"
-                    element={<ProjectDetailPage />}
-                  />
-                  <Route
-                    path="/loader"
-                    element={<PageLoader />}
-                  />
-                  <Route
-                    path="*"
-                    element={<NotFoundPage />}
-                  />
-                </Routes>
-              </Suspense>
-            </main>
-
-            {/* Footer */}
-            <Footer />
-          </div>
-
-          {/* Global Modals & Drawers (mounted lazily only when needed) */}
-          <Suspense fallback={null}>
-            {resumeOpen && (
-              <ResumeModal
-                isOpen={resumeOpen}
-                onClose={() => setResumeOpen(false)}
-              />
-            )}
-
-            {recruiterOpen && (
-              <RecruiterDrawer
-                isOpen={recruiterOpen}
-                onClose={() => setRecruiterOpen(false)}
-                onOpenResume={() => {
-                  setRecruiterOpen(false);
-                  setResumeOpen(true);
-                }}
-              />
-            )}
-
-            {commandOpen && (
-              <CommandPalette
-                isOpen={commandOpen}
-                onClose={() => setCommandOpen(false)}
-                onOpenResume={() => setResumeOpen(true)}
-                onToggleRecruiter={() => setRecruiterOpen(true)}
-              />
-            )}
-
-            {activeNote && (
-              <TechnicalNoteModal
-                note={activeNote}
-                onClose={() => setActiveNote(null)}
-              />
-            )}
-          </Suspense>
-        </div>
-      </BrowserRouter>
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
+  );
+}
+
+function AppContent({
+  resumeOpen,
+  setResumeOpen,
+  recruiterOpen,
+  setRecruiterOpen,
+  commandOpen,
+  setCommandOpen,
+  activeNote,
+  setActiveNote,
+}) {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/uina');
+
+  if (isAdminRoute) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/uina" element={<AdminPage />} />
+          <Route path="/uina/*" element={<AdminPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
+  return (
+    <>
+      {/* Ambient atmospheric lighting & cursor spotlight */}
+      <AmbientLighting />
+
+      {/* Crazy interactive click glow-up burst effect */}
+      <ClickGlowEffect />
+
+      {/* Sarthak Sharma scroll progress bar */}
+      <ScrollProgressBar />
+
+      <div className="relative z-10 min-h-screen bg-transparent text-stone-900 dark:text-zinc-100 selection:bg-[#1C1917] selection:text-[#FAF7F2] dark:selection:bg-white dark:selection:text-black flex flex-col justify-between transition-colors duration-300">
+        {/* Navigation Bar */}
+        <Navbar
+          onOpenCommand={() => setCommandOpen(true)}
+          onOpenResume={() => setResumeOpen(true)}
+          onOpenRecruiter={() => setRecruiterOpen(true)}
+        />
+
+        {/* Main Routes Container (Responsive from 320px phones to large desktop monitors) */}
+        <div className="mx-auto w-full max-w-3xl lg:max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col pt-4 grow">
+          <main className="grow">
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <HomePage
+                      onOpenResume={() => setResumeOpen(true)}
+                      onOpenRecruiter={() => setRecruiterOpen(true)}
+                      onOpenCommand={() => setCommandOpen(true)}
+                      onOpenNote={(note) => setActiveNote(note)}
+                    />
+                  }
+                />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/project" element={<ProjectsPage />} />
+                <Route
+                  path="/blog"
+                  element={<BlogPage onOpenNote={(note) => setActiveNote(note)} />}
+                />
+                <Route path="/blog/:slug" element={<BlogPostPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+                <Route path="/loader" element={<PageLoader />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </main>
+
+          {/* Footer */}
+          <Footer />
+        </div>
+
+        {/* Global Modals & Drawers (mounted lazily only when needed) */}
+        <Suspense fallback={null}>
+          {resumeOpen && (
+            <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
+          )}
+
+          {recruiterOpen && (
+            <RecruiterDrawer
+              isOpen={recruiterOpen}
+              onClose={() => setRecruiterOpen(false)}
+              onOpenResume={() => {
+                setRecruiterOpen(false);
+                setResumeOpen(true);
+              }}
+            />
+          )}
+
+          {commandOpen && (
+            <CommandPalette
+              isOpen={commandOpen}
+              onClose={() => setCommandOpen(false)}
+              onOpenResume={() => setResumeOpen(true)}
+              onToggleRecruiter={() => setRecruiterOpen(true)}
+            />
+          )}
+
+          {activeNote && (
+            <TechnicalNoteModal
+              note={activeNote}
+              onClose={() => setActiveNote(null)}
+            />
+          )}
+        </Suspense>
+      </div>
+    </>
   );
 }
 

@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "counters": {
+      ".read": "auth != null && auth.token.admin === true",
+      "siteVisits": {
+        ".read": true,
+        ".write": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
+      },
+      "blogs": {
+        ".read": "auth != null && auth.token.admin === true",
+        "$blogId": {
+          ".read": true,
+          ".write": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
+        }
+      }
+    }
+  }
+}
