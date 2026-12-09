@@ -11,8 +11,12 @@ const DEFAULT_FOLDER = import.meta.env.VITE_CLOUDINARY_FOLDER || 'portfolio';
 
 export const isCloudinaryConfigured = Boolean(CLOUD_NAME && UPLOAD_PRESET);
 
-function injectCloudinaryAutoOptimization(secureUrl) {
+function injectCloudinaryAutoOptimization(secureUrl, isGif = false) {
   if (!secureUrl || !secureUrl.includes('/image/upload/')) return secureUrl;
+  // Preserve animated GIFs without f_auto format conversion so looping/frames stay intact
+  if (isGif || /\.gif(\?|$)/i.test(secureUrl)) {
+    return secureUrl;
+  }
   return secureUrl.replace('/image/upload/', '/image/upload/f_auto,q_auto/');
 }
 
@@ -45,7 +49,7 @@ export async function uploadToCloudinary(file, { folder = DEFAULT_FOLDER } = {})
     throw new Error(data?.error?.message || 'Cloudinary upload failed.');
   }
 
-  return injectCloudinaryAutoOptimization(data.secure_url);
+  return injectCloudinaryAutoOptimization(data.secure_url, file.type === 'image/gif');
 }
 
 export async function uploadImage(
@@ -64,9 +68,14 @@ export async function compressImageFile(file, { maxWidth = 1200, maxBytes = 350 
     throw new Error('Please choose a valid image file (PNG, JPG, WebP, or GIF).');
   }
 
-  // Keep small GIFs as-is if already under maxBytes so animation is preserved
-  if (file.type === 'image/gif' && file.size <= maxBytes) {
-    return await readFileAsDataUrl(file);
+  // Never draw GIFs onto Canvas (that strips animation); keep animated GIFs up to 750 KB
+  if (file.type === 'image/gif') {
+    if (file.size <= 750 * 1024) {
+      return await readFileAsDataUrl(file);
+    }
+    throw new Error(
+      'Animated GIF is over 750 KB. Please enable Cloudinary (Unsigned preset) or use a smaller GIF/URL so animation is preserved.'
+    );
   }
 
   const dataUrl = await readFileAsDataUrl(file);
