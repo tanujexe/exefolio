@@ -13,7 +13,7 @@ import {
   FileText
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { technicalNotes } from '../data/technicalNotes';
+import { useBlogsData } from '../hooks/usePortfolioCMS';
 import { useSEO } from '../hooks/useSEO';
 import { useRealtimeCounter } from '../hooks/useRealtimeCounter';
 
@@ -37,6 +37,7 @@ export function BlogPage() {
     type: 'blog',
   });
 
+  const { data: technicalNotes } = useBlogsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [copiedId, setCopiedId] = useState(null);
@@ -44,7 +45,8 @@ export function BlogPage() {
   const handleShareNote = async (e, note) => {
     e.preventDefault();
     e.stopPropagation();
-    const shareUrl = `${window.location.origin}/blog/${note.id}`;
+    const noteSlug = note.slug || note.id;
+    const shareUrl = `${window.location.origin}/blog/${noteSlug}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: note.title, text: note.subtitle, url: shareUrl });
@@ -55,7 +57,7 @@ export function BlogPage() {
     }
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setCopiedId(note.id);
+      setCopiedId(noteSlug);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
       // Ignore clipboard error

@@ -7,6 +7,7 @@ import {
 import { Link } from 'react-router-dom';
 import { GithubBrandIcon, GmailBrandIcon, LinkedinBrandIcon } from '../components/ui/Icons';
 import { personalInfo } from '../data/personalInfo';
+import { useHeroData, useSocialLinks } from '../hooks/usePortfolioCMS';
 import { ProofStrip } from '../components/ui/ProofStrip';
 import { SocialHoverCard } from '../components/ui/SocialHoverCard';
 import { CuteCreature } from '../components/ui/CuteCreature';
@@ -22,6 +23,8 @@ function getGreeting() {
 
 export function Hero({ onOpenResume }) {
   const [greeting, setGreeting] = useState(getGreeting);
+  const { data: hero } = useHeroData();
+  const { data: social } = useSocialLinks();
 
   useEffect(() => {
     setGreeting(getGreeting());
@@ -33,13 +36,15 @@ export function Hero({ onOpenResume }) {
       <div className="flex items-center justify-between gap-2 sm:gap-4 mb-5">
         <div className="min-w-0">
           <h1 className="text-3xl min-[400px]:text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-2 font-space">
-            Tanuj Agrawal
+            {hero?.name || personalInfo.name}
           </h1>
 
           {/* Subtitle with terminal prompt */}
           <div className="text-[13px] min-[400px]:text-sm sm:text-lg text-zinc-600 dark:text-zinc-400 font-sans flex items-center">
             <span className="mr-1.5 sm:mr-2 text-zinc-400 dark:text-zinc-600 font-mono font-bold">&gt;</span>
-            <span className="text-zinc-800 dark:text-zinc-200 font-medium">B.Tech AI Student &bull; Full-Stack Builder</span>
+            <span className="text-zinc-800 dark:text-zinc-200 font-medium">
+              {hero?.headline || 'B.Tech AI Student • Full-Stack Builder'}
+            </span>
           </div>
         </div>
 
@@ -54,39 +59,44 @@ export function Hero({ onOpenResume }) {
         <CuteCreature />
       </div>
 
-      {/* Structured Bio Bullets */}
-      <ul className="space-y-3 font-sans text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed mb-6">
-        <li className="flex items-start gap-2.5">
-          <span className="text-zinc-900 dark:text-white font-bold select-none text-base leading-snug shrink-0">•</span>
-          <span>
-            I’m an{' '}
-            <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
-              AI Student
-            </span>{' '}
-            &amp;{' '}
-            <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
-              Full-Stack Developer
-            </span>{' '}
-            specializing in high-performance backends, low-level architecture design, and distributed scalability.
-          </span>
-        </li>
+      {/* Structured Bio Bullets (or custom CMS bio when edited in /admin) */}
+      {hero?.bio && hero.bio !== personalInfo.bio ? (
+        <p className="font-sans text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed mb-6 whitespace-pre-line">
+          {hero.bio}
+        </p>
+      ) : (
+        <ul className="space-y-3 font-sans text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed mb-6">
+          <li className="flex items-start gap-2.5">
+            <span className="text-zinc-900 dark:text-white font-bold select-none text-base leading-snug shrink-0">•</span>
+            <span>
+              I’m an{' '}
+              <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
+                AI Student
+              </span>{' '}
+              &amp;{' '}
+              <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
+                Full-Stack Developer
+              </span>{' '}
+              specializing in high-performance backends, low-level architecture design, and distributed scalability.
+            </span>
+          </li>
 
-        <li className="flex items-start gap-2.5">
-          <span className="text-zinc-900 dark:text-white font-bold select-none text-base leading-snug shrink-0">•</span>
-          <span>
-
-            Passionate about {' '}
-            <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
-              Backend Engineering
-            </span>{' '}
-            &amp;{' '}
-            <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
-              System Design
-            </span>{' '}
-            turning ideas into reliable, scalable software through clean architecture and thoughtful problem-solving.
-          </span>
-        </li>
-      </ul>
+          <li className="flex items-start gap-2.5">
+            <span className="text-zinc-900 dark:text-white font-bold select-none text-base leading-snug shrink-0">•</span>
+            <span>
+              Passionate about{' '}
+              <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
+                Backend Engineering
+              </span>{' '}
+              &amp;{' '}
+              <span className="underline underline-offset-4 decoration-zinc-400 dark:decoration-zinc-500 font-bold text-zinc-950 dark:text-white">
+                System Design
+              </span>{' '}
+              turning ideas into reliable, scalable software through clean architecture and thoughtful problem-solving.
+            </span>
+          </li>
+        </ul>
+      )}
 
       {/* Action Row: Social Hover Cards + Action Buttons */}
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -95,21 +105,21 @@ export function Hero({ onOpenResume }) {
           {/* LinkedIn Hover Card */}
           <SocialHoverCard
             icon={LinkedinBrandIcon}
-            href={personalInfo.linkedin}
+            href={social?.linkedin || personalInfo.linkedin}
             title="LinkedIn Profile"
-            name="Tanuj Agrawal"
-            role="Engineering @CreatoKite | Full Stack Software Engineer"
+            name={hero?.name || personalInfo.name}
+            role={hero?.headline || 'Engineering @CreatoKite | Full Stack Software Engineer'}
             bannerSrc="/math-chalkboard-banner.png"
-            avatarSrc="/tanuj-photo.png"
+            avatarSrc={hero?.profileImage || '/tanuj-photo.png'}
             cardTheme="white"
           />
 
           {/* GitHub Hover Card */}
           <SocialHoverCard
             icon={GithubBrandIcon}
-            href={personalInfo.github}
+            href={social?.github || personalInfo.github}
             title="GitHub Profile"
-            name="Tanuj Agrawal"
+            name={hero?.name || personalInfo.name}
             handle="tanujexe · he/him"
             role="Full-Stack Developer & AI Builder"
             stats="3 followers · 4 following"
@@ -121,10 +131,10 @@ export function Hero({ onOpenResume }) {
           {/* Email Hover Card */}
           <SocialHoverCard
             icon={GmailBrandIcon}
-            href={`mailto:${personalInfo.email}`}
+            href={`mailto:${social?.email || personalInfo.email}`}
             title="Send Email"
-            name="Tanuj Agrawal"
-            handle={personalInfo.email}
+            name={hero?.name || personalInfo.name}
+            handle={social?.email || personalInfo.email}
             avatarSrc="/tanuj-photo.png"
             variant="pill"
           />
@@ -133,15 +143,15 @@ export function Hero({ onOpenResume }) {
         {/* Primary CTAs */}
         <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-2 pt-1 sm:pt-0">
           <Link
-            to="/contact"
+            to={hero?.secondaryCtaLink || '/contact'}
             className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-sans font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition active:scale-95"
           >
             <Mail className="w-3.5 h-3.5" />
-            <span>Contact</span>
+            <span>{hero?.secondaryCtaText || 'Contact'}</span>
           </Link>
 
           <a
-            href={personalInfo.resumeUrl}
+            href={hero?.resumeUrl || personalInfo.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-sans font-semibold bg-white text-black hover:bg-zinc-200 transition shadow-sm active:scale-95 cursor-pointer"

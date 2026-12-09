@@ -2,14 +2,16 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { personalInfo } from '../data/personalInfo';
+import { useAboutData } from '../hooks/usePortfolioCMS';
 
 export function AboutSection() {
+  const { data: about } = useAboutData();
   return (
     <section id="about" className="about-section group/about relative py-8 space-y-6">
       {/* Header Row: .about + 1px divider + subtle crosshair */}
       <div className="flex items-center gap-3">
         <span className="font-mono text-xs tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
-          about
+          {about?.heading || 'about'}
         </span>
         <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
         <div
@@ -29,18 +31,21 @@ export function AboutSection() {
         {/* Left: Editorial Statement + Micro Stats */}
         <div className="md:col-span-7 space-y-6">
           <p className="font-display text-xl sm:text-[1.65rem] font-medium leading-[1.45] tracking-[-0.025em] text-zinc-700 dark:text-zinc-300">
-            I&apos;m {personalInfo.name.split(' ')[0]} — an AI engineering student &amp;{' '}
-            <span className="about-highlight font-semibold">full-stack developer</span>{' '}
-            building scalable web products, practical AI workflows, and interfaces that feel fast,
-            intentional, and memorable.
+            {about?.introduction && about.introduction !== personalInfo.tagline ? (
+              about.introduction
+            ) : (
+              <>
+                I&apos;m {personalInfo.name.split(' ')[0]} — an AI engineering student &amp;{' '}
+                <span className="about-highlight font-semibold">full-stack developer</span>{' '}
+                building scalable web products, practical AI workflows, and interfaces that feel fast,
+                intentional, and memorable.
+              </>
+            )}
           </p>
 
           <p className="text-xs sm:text-sm font-sans leading-relaxed text-zinc-500 dark:text-zinc-400 max-w-xl">
-            Currently pursuing B.Tech in Artificial Intelligence at MITS Gwalior. From shipping
-            production MERN platforms like{' '}
-            <span className="text-zinc-800 dark:text-zinc-200 font-medium">creatokite.in</span> to
-            designing low-latency backend architectures, I care deeply about clean systems and
-            crafted user experiences.
+            {about?.description ||
+              'Currently pursuing B.Tech in Artificial Intelligence at MITS Gwalior. From shipping production MERN platforms like creatokite.in to designing low-latency backend architectures, I care deeply about clean systems and crafted user experiences.'}
           </p>
         </div>
 

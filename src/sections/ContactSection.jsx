@@ -15,6 +15,7 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { Link } from 'react-router-dom';
 import { SocialHoverCard } from '../components/ui/SocialHoverCard';
 import { submitContactForm } from '../lib/web3forms';
+import { createContactMessage } from '../services/cmsService';
 
 export function ContactSection({ onOpenResume }) {
   const { copiedText, copy } = useCopyToClipboard();
@@ -32,14 +33,35 @@ export function ContactSection({ onOpenResume }) {
     setLoading(true);
     setResult({ type: '', text: '' });
 
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: `[Portfolio Inquiry] ${formData.role} - from ${formData.name.trim()}`,
+      topic: formData.role,
+      message: formData.message.trim(),
+    };
+
+    if (payload.name.length < 2 || payload.message.length < 5) {
+      setResult({ type: 'error', text: 'Please enter your name and a brief message.' });
+      setLoading(false);
+      return;
+    }
+
     try {
-      await submitContactForm({
-        name: formData.name,
-        email: formData.email,
-        subject: `[Portfolio Inquiry] ${formData.role} - from ${formData.name}`,
-        topic: formData.role,
-        message: formData.message,
-      });
+      const results = await Promise.allSettled([
+        submitContactForm(payload),
+        createContactMessage({
+          name: payload.name,
+          email: payload.email,
+          subject: payload.subject,
+          message: payload.message,
+        }),
+      ]);
+      const anySuccess = results.some((r) => r.status === 'fulfilled');
+      if (!anySuccess) {
+        const firstErr = results.find((r) => r.status === 'rejected')?.reason;
+        throw new Error(firstErr?.message || 'Failed to send. Please try again.');
+      }
       setResult({ type: 'success', text: 'Message sent successfully!' });
       setFormData({
         name: '',

@@ -10,7 +10,7 @@ import {
   Check,
   Link2,
 } from 'lucide-react';
-import { technicalNotes } from '../data/technicalNotes';
+import { useBlogPostData, useBlogsData } from '../hooks/usePortfolioCMS';
 import { useSEO } from '../hooks/useSEO';
 import { useRealtimeCounter } from '../hooks/useRealtimeCounter';
 
@@ -42,18 +42,24 @@ export function BlogPostPage() {
   const { slug } = useParams();
   const [copied, setCopied] = useState(false);
 
-  const note = technicalNotes.find((n) => n.id === slug);
-  const views = useRealtimeCounter(note ? `counters/blogs/${note.id}` : null, {
-    increment: Boolean(note),
+  const { post: note, loading } = useBlogPostData(slug);
+  const { data: allBlogs } = useBlogsData();
+  const noteKey = note ? note.slug || note.id : null;
+  const views = useRealtimeCounter(noteKey ? `counters/blogs/${noteKey}` : null, {
+    increment: Boolean(noteKey),
   });
 
   useSEO({
-    title: note ? note.title : 'Article Not Found',
-    description: note ? note.summary : 'The requested blog post could not be found.',
-    canonical: note ? `https://tanujagrawal.dev/blog/${note.id}` : undefined,
+    title: note ? note.seoTitle || note.title : 'Article Not Found',
+    description: note ? note.seoDescription || note.summary : 'The requested blog post could not be found.',
+    canonical: noteKey ? `https://tanujagrawal.dev/blog/${noteKey}` : undefined,
     type: note ? 'article' : 'website',
-    noindex: !note,
+    noindex: !note && !loading,
   });
+
+  if (loading && !note) {
+    return <div className="py-24 text-center text-sm text-zinc-500">Loading article...</div>;
+  }
 
   if (!note) {
     return (
@@ -171,6 +177,13 @@ export function BlogPostPage() {
         </p>
       </header>
 
+      {/* Cover Image (CMS) */}
+      {note.coverImage && (
+        <div className="rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800">
+          <img src={note.coverImage} alt={note.title} className="w-full max-h-96 object-cover" />
+        </div>
+      )}
+
       {/* TL;DR Summary */}
       <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
         <span className="text-zinc-950 dark:text-white font-mono text-[11px] font-bold block mb-1">
@@ -180,8 +193,14 @@ export function BlogPostPage() {
       </div>
 
       {/* Article Body */}
+      {note.contentHtml ? (
+        <div
+          className="prose dark:prose-invert max-w-none text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed space-y-4"
+          dangerouslySetInnerHTML={{ __html: note.contentHtml }}
+        />
+      ) : (
       <div className="space-y-4 text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
-        {note.content.split('\n\n').map((paragraph, idx) => {
+        {(note.content || '').split('\n\n').map((paragraph, idx) => {
           if (paragraph.startsWith('### ')) {
             return (
               <h2
@@ -223,12 +242,13 @@ export function BlogPostPage() {
           );
         })}
       </div>
+      )}
 
       {/* Tags & Bottom Share */}
       <footer className="pt-5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <Tag className="w-3.5 h-3.5 text-zinc-500" />
-          {note.tags.map((tag) => (
+          {(note.tags || []).map((tag) => (
             <span
               key={tag}
               className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800"
@@ -247,6 +267,37 @@ export function BlogPostPage() {
           <span>{copied ? 'Copied URL!' : 'Copy Article URL'}</span>
         </button>
       </footer>
+
+      {/* Related Blogs */}
+      {allBlogs.filter((b) => (b.slug || b.id) !== noteKey).length > 0 && (
+        <section className="pt-6 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-white font-display">
+            More Articles
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {allBlogs
+              .filter((b) => (b.slug || b.id) !== noteKey)
+              .slice(0, 2)
+              .map((rel) => {
+                const relSlug = rel.slug || rel.id;
+                return (
+                  <Link
+                    key={relSlug}
+                    to={`/blog/${relSlug}`}
+                    className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition block"
+                  >
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-white line-clamp-1">
+                      {rel.title}
+                    </p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1">
+                      {rel.summary}
+                    </p>
+                  </Link>
+                );
+              })}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

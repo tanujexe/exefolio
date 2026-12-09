@@ -14,6 +14,7 @@ import { personalInfo } from '../data/personalInfo';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSEO } from '../hooks/useSEO';
 import { submitContactForm } from '../lib/web3forms';
+import { createContactMessage } from '../services/cmsService';
 
 export function ContactPage() {
   useSEO({
@@ -38,13 +39,30 @@ export function ContactPage() {
     setLoading(true);
     setError('');
 
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject:
+        formData.subject.trim() || `[Portfolio Inquiry] Message from ${formData.name.trim()}`,
+      message: formData.message.trim(),
+    };
+
+    if (payload.name.length < 2 || payload.message.length < 5) {
+      setError('Please enter your name and a brief message.');
+      setLoading(false);
+      return;
+    }
+
     try {
-      await submitContactForm({
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject || `[Portfolio Inquiry] Message from ${formData.name}`,
-        message: formData.message,
-      });
+      const results = await Promise.allSettled([
+        submitContactForm(payload),
+        createContactMessage(payload),
+      ]);
+      const anySuccess = results.some((r) => r.status === 'fulfilled');
+      if (!anySuccess) {
+        const firstErr = results.find((r) => r.status === 'rejected')?.reason;
+        throw new Error(firstErr?.message || 'Something went wrong. Please try again.');
+      }
       setSubmitted(true);
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');

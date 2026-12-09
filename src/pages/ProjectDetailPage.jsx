@@ -9,19 +9,23 @@ import {
   ShieldCheck, 
   Calendar 
 } from 'lucide-react';
-import { projects } from '../data/projects';
+import { useProjectBySlugData } from '../hooks/usePortfolioCMS';
 import { TechBadge } from '../components/ui/TechBadge';
 import { useSEO } from '../hooks/useSEO';
 
 export function ProjectDetailPage() {
   const { slug } = useParams();
-  const project = projects.find((p) => p.slug === slug);
+  const { project, loading } = useProjectBySlugData(slug);
 
   useSEO({
     title: project ? `${project.title} — Case Study` : 'Project Not Found',
     description: project ? project.summary : 'Engineering case study and architecture breakdown.',
     canonical: project ? `https://tanujagrawal.dev/projects/${project.slug}` : 'https://tanujagrawal.dev/projects'
   });
+
+  if (loading && !project) {
+    return <div className="py-24 text-center text-sm text-zinc-500">Loading project...</div>;
+  }
 
   if (!project) {
     return (

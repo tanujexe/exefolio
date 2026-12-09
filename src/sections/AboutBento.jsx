@@ -12,19 +12,21 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { useLocalTime } from '../hooks/useLocalTime';
-
-const thielQuotes = [
-  "The most contrarian thing of all is not to oppose the crowd, but to think for yourself.",
-  "Every moment in business happens only once. The next Bill Gates will not build an operating system. If you are copying these people, you aren't learning from them.",
-  "Zero to one: Creating something new takes us from 0 to 1; copying things takes us from 1 to n.",
-  "Monopoly is the condition of every successful business. All happy companies are different; each one earns a monopoly by solving a unique problem."
-];
+import { useActivityData } from '../hooks/usePortfolioCMS';
 
 export function AboutBento() {
   const localTime = useLocalTime();
+  const { data: activity } = useActivityData();
   const [isPinging, setIsPinging] = useState(false);
   const [latency, setLatency] = useState(null);
   const [quoteIndex, setQuoteIndex] = useState(0);
+
+  const quotes =
+    Array.isArray(activity?.quotes) && activity.quotes.length > 0
+      ? activity.quotes
+      : [
+          'The most contrarian thing of all is not to oppose the crowd, but to think for yourself.',
+        ];
 
   function triggerPing() {
     if (isPinging) return;
@@ -38,7 +40,7 @@ export function AboutBento() {
   }
 
   function nextQuote() {
-    setQuoteIndex((prev) => (prev + 1) % thielQuotes.length);
+    setQuoteIndex((prev) => (prev + 1) % quotes.length);
   }
 
   // Check if current hour in India (Asia/Kolkata) is day or night
@@ -89,16 +91,16 @@ export function AboutBento() {
 
           <div>
             <div className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 leading-snug">
-              Building creatokite.in &amp; AI
+              {activity?.statusText || 'Building creatokite.in & AI'}
             </div>
           </div>
         </div>
 
-        {/* Currently Reading: Zero to One by Peter Thiel */}
+        {/* Currently Reading */}
         <div className="group relative overflow-hidden flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0a0a0a]/80 hover:border-amber-500/40 dark:hover:border-amber-500/35 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm">
           {/* Book Cover Background */}
           <img
-            src="/zero-to-one-cover.png"
+            src={activity?.bookCoverUrl || '/zero-to-one-cover.png'}
             alt=""
             aria-hidden="true"
             loading="lazy"
@@ -116,15 +118,15 @@ export function AboutBento() {
               <span className="text-[10px] font-mono uppercase tracking-widest font-semibold">Reading</span>
             </div>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/80 dark:bg-zinc-900/90 text-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700/80 font-semibold backdrop-blur-xs">
-              0 &rarr; 1
+              {activity?.bookBadge || '0 → 1'}
             </span>
           </div>
           <div className="relative z-10 font-inter">
             <div className="font-semibold text-xs sm:text-sm text-zinc-950 dark:text-white leading-snug">
-              Zero to One
+              {activity?.bookTitle || 'Zero to One'}
             </div>
             <span className="text-[11px] text-zinc-600 dark:text-zinc-300 block font-inter mt-0.5">
-              ~ Peter Thiel
+              ~ {activity?.bookAuthor || 'Peter Thiel'}
             </span>
           </div>
         </div>
@@ -149,23 +151,25 @@ export function AboutBento() {
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="font-sans font-bold text-sm text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {localTime || 'IST'}
+                {localTime || activity?.timezoneLabel || 'IST'}
               </span>
-              <span className="text-[10px] font-sans text-zinc-400 uppercase">IST</span>
+              <span className="text-[10px] font-sans text-zinc-400 uppercase">
+                {activity?.timezoneLabel || 'IST'}
+              </span>
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-radar-pulse absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-zinc-900 dark:bg-white"></span>
               </span>
-              <span>Gwalior, India</span>
+              <span>{activity?.locationLabel || 'Gwalior, India'}</span>
             </div>
           </div>
         </div>
 
         {/* Current Fav Music Card (Interactive Spinning Vinyl + Equalizer) */}
         <a
-          href="https://open.spotify.com/search/Kaahe%20Mose%20Garvit%20Priyansh"
+          href={activity?.musicUrl || 'https://open.spotify.com/search/Kaahe%20Mose%20Garvit%20Priyansh'}
           target="_blank"
           rel="noreferrer"
           className="group relative flex flex-col p-3 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/30 hover:bg-white dark:hover:bg-zinc-900/60 hover:border-emerald-500/40 dark:hover:border-emerald-500/30 transition-all duration-300 justify-between min-h-[112px] sm:min-h-[120px] shadow-sm overflow-hidden"
@@ -195,24 +199,24 @@ export function AboutBento() {
                 </div>
               </div>
               <img
-                src="/music-kaahe-mose.jpg"
-                alt="Kaahe Mose - Garvit - Priyansh"
+                src={activity?.musicCoverUrl || '/music-kaahe-mose.jpg'}
+                alt={activity?.musicTitle || 'Kaahe Mose'}
                 className="relative z-10 w-9 h-9 sm:w-11 sm:h-11 rounded-lg object-cover border border-zinc-300 dark:border-zinc-700/80 shrink-0 shadow-md group-hover:scale-102 transition-transform"
               />
             </div>
 
             <div className="min-w-0">
               <span className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 block truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                Kaahe Mose
+                {activity?.musicTitle || 'Kaahe Mose'}
               </span>
               <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block font-sans truncate">
-                Garvit - Priyansh &bull; Spotify
+                {activity?.musicArtist || 'Garvit - Priyansh • Spotify'}
               </span>
             </div>
           </div>
         </a>
 
-        {/* Startup Card: (some thing special ) with Rotating Yellowish-Orange Border */}
+        {/* Startup Card with Rotating Yellowish-Orange Border */}
         <div className="col-span-2 group relative p-[1.5px] rounded-xl amber-border-beam shadow-sm transition-all duration-300 flex flex-col justify-between min-h-[140px] hover:shadow-lg hover:shadow-amber-500/10">
           {/* Inner Card Content */}
           <div className="relative z-10 flex flex-col p-4 rounded-[10.5px] bg-white dark:bg-[#0a0a0a] hover:bg-white dark:hover:bg-zinc-900/90 transition-colors duration-300 justify-between h-full flex-1 overflow-hidden">
@@ -225,7 +229,7 @@ export function AboutBento() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                 </span>
-                <span>In Stealth</span>
+                <span>{activity?.upcomingBadge || 'In Stealth'}</span>
               </span>
             </div>
 
@@ -234,17 +238,18 @@ export function AboutBento() {
               <div className="absolute inset-0 bg-grid-pattern opacity-25" />
               <div className="relative text-center">
                 <span className="font-calligraphy text-3xl sm:text-4xl text-amber-200 font-bold tracking-wide drop-shadow-[0_2px_16px_rgba(251,191,36,0.3)] select-none transition-transform duration-300 group-hover:scale-105 inline-block">
-                  launching soon
+                  {activity?.upcomingBannerText || 'launching soon'}
                 </span>
               </div>
             </div>
 
             <div>
               <span className="font-bold text-zinc-900 dark:text-white text-sm block font-space">
-                (some thing special )
+                {activity?.upcomingTitle || '(some thing special )'}
               </span>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-normal font-sans">
-                Next-level design currently will going to engineer...(just kidding)
+                {activity?.upcomingDescription ||
+                  'Next-level design currently will going to engineer...(just kidding)'}
               </p>
             </div>
           </div>
@@ -264,10 +269,11 @@ export function AboutBento() {
           <div className="flex items-start justify-between gap-3 my-1">
             <div className="min-w-0 flex-1">
               <span className="font-bold text-zinc-900 dark:text-white text-sm block">
-                Learning System Design &amp; Architecture
+                {activity?.learningTitle || 'Learning System Design & Architecture'}
               </span>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-normal font-sans">
-                Deep-diving into high-throughput distributed contracts, Redis caching &amp; scalable backend services.
+                {activity?.learningDescription ||
+                  'Deep-diving into high-throughput distributed contracts, Redis caching & scalable backend services.'}
               </p>
             </div>
 
@@ -275,7 +281,7 @@ export function AboutBento() {
             <div className="relative group/gif shrink-0">
               <div className="w-12 h-12 rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-0.5 shadow-sm">
                 <img
-                  src="/bongo-cat.gif"
+                  src={activity?.learningGifUrl || '/bongo-cat.gif'}
                   alt="Building furiously"
                   className="w-full h-full object-cover rounded-md"
                 />
@@ -342,7 +348,7 @@ export function AboutBento() {
                 title="Click to cycle Peter Thiel contrarian insights"
               >
                 <RefreshCw className="w-2.5 h-2.5 text-zinc-600 dark:text-zinc-300 group-hover/quote:rotate-180 transition-transform duration-500 shrink-0" />
-                <span className="italic truncate">"{thielQuotes[quoteIndex]}"</span>
+                <span className="italic truncate">&quot;{quotes[quoteIndex % quotes.length]}&quot;</span>
               </button>
             </div>
           </div>

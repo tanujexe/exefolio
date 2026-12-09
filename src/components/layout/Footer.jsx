@@ -5,6 +5,7 @@ import { GithubIcon, LinkedinIcon } from '../ui/Icons';
 import { personalInfo } from '../../data/personalInfo';
 import { useLocalTime } from '../../hooks/useLocalTime';
 import { useRealtimeCounter } from '../../hooks/useRealtimeCounter';
+import { useSettingsData, useSocialLinks, useHeroData } from '../../hooks/usePortfolioCMS';
 
 const MENU_ITEMS = [
   { label: 'Home', to: '/' },
@@ -15,35 +16,21 @@ const MENU_ITEMS = [
   { label: 'Contact', to: '/contact' },
 ];
 
-const SOCIAL_LINKS = [
-  {
-    label: 'GitHub',
-    href: personalInfo.github,
-    icon: GithubIcon,
-  },
-  {
-    label: 'LinkedIn',
-    href: personalInfo.linkedin,
-    icon: LinkedinIcon,
-  },
-  {
-    label: 'Email',
-    href: `mailto:${personalInfo.email}`,
-    icon: Mail,
-    external: false,
-  },
-  {
-    label: 'Résumé',
-    href: personalInfo.resumeUrl,
-    icon: FileText,
-  },
-];
-
 export function Footer() {
   const localTime = useLocalTime();
   const siteVisits = useRealtimeCounter('counters/siteVisits', { increment: true });
+  const { data: settings } = useSettingsData();
+  const { data: social } = useSocialLinks();
+  const { data: hero } = useHeroData();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const SOCIAL_LINKS = [
+    { label: 'GitHub', href: social?.github || personalInfo.github, icon: GithubIcon },
+    { label: 'LinkedIn', href: social?.linkedin || personalInfo.linkedin, icon: LinkedinIcon },
+    { label: 'Email', href: `mailto:${social?.email || personalInfo.email}`, icon: Mail, external: false },
+    { label: 'Résumé', href: hero?.resumeUrl || personalInfo.resumeUrl, icon: FileText },
+  ];
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -171,7 +158,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 text-xs font-sans text-zinc-500 dark:text-zinc-500">
-          {siteVisits !== null && (
+          {settings?.showSiteCounter !== false && siteVisits !== null && (
             <span
               title="Live total website visits"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium"

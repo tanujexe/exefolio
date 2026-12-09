@@ -1,9 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { projects } from '../data/projects';
+import { useProjectsData } from '../hooks/usePortfolioCMS';
 import { ProjectCard } from '../components/projects/ProjectCard';
 
 export function ProjectsSection() {
+  const { data: projects } = useProjectsData();
   return (
     <section id="projects" className="py-8 space-y-4">
       {/* Header with Divider Line */}
@@ -29,14 +30,14 @@ export function ProjectsSection() {
 
       {/* Projects List/Grid */}
       <div className="space-y-4">
-        {projects
-          .filter((project) => project.slug !== 'ecommerce-inventory')
-          .map((project) => (
-            <ProjectCard
-              key={project.slug}
-              project={project}
-            />
-          ))}
+        {(() => {
+          const sorted = [...projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const featured = sorted.filter((p) => p.featured === true);
+          const list = featured.length > 0 ? featured : sorted.filter((p) => p.slug !== 'ecommerce-inventory');
+          return list.map((project) => (
+            <ProjectCard key={project.id || project.slug} project={project} />
+          ));
+        })()}
       </div>
     </section>
   );

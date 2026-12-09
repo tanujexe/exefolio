@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Briefcase, ArrowUpRight, Rocket, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
-import { experiences } from '../data/experience';
+import { useExperienceData } from '../hooks/usePortfolioCMS';
 
 function ExperienceCard({ exp }) {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -14,8 +14,12 @@ function ExperienceCard({ exp }) {
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 shadow-2xs">
-            <Rocket className="w-4 h-4 text-emerald-500" />
+          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
+            {exp.logo ? (
+              <img src={exp.logo} alt={exp.company} className="w-full h-full object-contain p-1" />
+            ) : (
+              <Rocket className="w-4 h-4 text-emerald-500" />
+            )}
           </div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <a
@@ -63,54 +67,114 @@ function ExperienceCard({ exp }) {
         </div>
       </div>
 
-      {/* Vertical Timeline Track (Collapsible) */}
+      {/* Vertical Timeline Track (Collapsible, supports single role or multi-role promotions) */}
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
           isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
         }`}
       >
         <div className="overflow-hidden">
-          <div className="relative ml-2 sm:ml-2.5 border-l border-zinc-200 dark:border-zinc-800/90 pl-5 sm:pl-6 space-y-3 pt-3.5 pb-1">
-            {/* Timeline Bullet Dot */}
-            <div className="absolute -left-[5px] top-4.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-zinc-950 transition-transform" />
+          {(() => {
+            const baseRole = exp.role
+              ? {
+                  title: exp.role,
+                  period: exp.period,
+                  highlight: exp.highlight,
+                  bullets: exp.bullets || [],
+                  technologies: exp.technologies || [],
+                }
+              : null;
 
-            {/* Role Header & Date */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
-              <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white tracking-tight">
-                {exp.role}
-              </h3>
-              <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0">
-                <span>{exp.period}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
-                  {exp.highlight}
-                </span>
+            const extraRoles = Array.isArray(exp.roles) ? exp.roles : [];
+            const baseAlreadyInRoles =
+              baseRole &&
+              extraRoles.some(
+                (r) => (r.title || '').trim().toLowerCase() === baseRole.title.trim().toLowerCase()
+              );
+
+            const rolesList =
+              extraRoles.length > 0
+                ? baseRole && !baseAlreadyInRoles
+                  ? [...extraRoles, baseRole]
+                  : extraRoles
+                : baseRole
+                  ? [baseRole]
+                  : [];
+
+            return (
+              <div className="relative ml-2 sm:ml-2.5 border-l border-zinc-200 dark:border-zinc-800/90 pl-5 sm:pl-6 space-y-6 pt-3.5 pb-1">
+                {rolesList.map((roleItem, rIdx) => {
+                  const bullets = Array.isArray(roleItem.bullets) ? roleItem.bullets : [];
+                  const techs =
+                    Array.isArray(roleItem.technologies) && roleItem.technologies.length > 0
+                      ? roleItem.technologies
+                      : rIdx === 0
+                        ? exp.technologies || []
+                        : [];
+
+                  return (
+                    <div key={rIdx} className="relative space-y-3">
+                      {/* Timeline Bullet Dot */}
+                      <div
+                        className={`absolute -left-[25px] sm:-left-[29px] top-1.5 w-2.5 h-2.5 rounded-full ring-4 ring-white dark:ring-zinc-950 transition-transform ${
+                          rIdx === 0 ? 'bg-emerald-500' : 'bg-zinc-400 dark:bg-zinc-600'
+                        }`}
+                      />
+
+                      {/* Role Header & Date */}
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
+                        <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white tracking-tight">
+                          {roleItem.title || exp.role}
+                        </h3>
+                        <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0">
+                          <span>{roleItem.period || exp.period}</span>
+                          {roleItem.highlight && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                              {roleItem.highlight}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {roleItem.description && (
+                        <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed">
+                          {roleItem.description}
+                        </p>
+                      )}
+
+                      {/* Responsibilities / Accomplishments Bullets */}
+                      {bullets.length > 0 && (
+                        <ul className="space-y-2 font-sans text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 pt-0.5">
+                          {bullets.map((bullet, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-2.5 leading-relaxed">
+                              <span className="text-emerald-500 dark:text-emerald-400 mt-1 select-none font-bold text-xs shrink-0">
+                                &rsaquo;
+                              </span>
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {/* Technologies Badges */}
+                      {techs.length > 0 && (
+                        <div className="pt-1.5 flex flex-wrap items-center gap-1.5">
+                          {techs.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-
-            {/* Responsibilities / Accomplishments Bullets */}
-            <ul className="space-y-2 font-sans text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-300 pt-1">
-              {exp.bullets.map((bullet, bIdx) => (
-                <li key={bIdx} className="flex items-start gap-2.5 leading-relaxed">
-                  <span className="text-emerald-500 dark:text-emerald-400 mt-1 select-none font-bold text-xs shrink-0">
-                    &rsaquo;
-                  </span>
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Technologies Badges */}
-            <div className="pt-2.5 flex flex-wrap items-center gap-1.5">
-              {exp.technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900/90 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
+            );
+          })()}
         </div>
       </div>
     </div>
@@ -118,6 +182,8 @@ function ExperienceCard({ exp }) {
 }
 
 export function ExperienceSection() {
+  const { data: experiences } = useExperienceData();
+
   return (
     <section id="experience" className="space-y-4 pt-6">
       {/* Editorial Header */}

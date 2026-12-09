@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowUpRight, ExternalLink, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { personalInfo } from '../data/personalInfo';
-import { experiences } from '../data/experience';
-import { techStackCategories } from '../data/skills';
 import { TechIcon } from '../components/ui/TechIcon';
 import { RevealSection } from '../components/ui/RevealSection';
 import { useSEO } from '../hooks/useSEO';
+import {
+  useAboutData,
+  useHeroData,
+  useExperienceData,
+  useEducationData,
+  useSkillsData,
+} from '../hooks/usePortfolioCMS';
 
 const SKILL_LEVEL = {
   Python: 3,
@@ -53,7 +58,49 @@ function CrosshairTarget({ className = '' }) {
   );
 }
 
-function SimpleGreetingVisual({ compact = false }) {
+function SkillIconDisplay({ skill }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const [cdnFailed, setCdnFailed] = useState(false);
+
+  const rawIcon = typeof skill.icon === 'string' ? skill.icon.trim() : '';
+  const isImageUrl = /^(\/|https?:\/\/|data:image\/)/i.test(rawIcon);
+
+  if (isImageUrl && !imgFailed) {
+    return (
+      <img
+        src={rawIcon}
+        alt={skill.name}
+        onError={() => setImgFailed(true)}
+        className="w-8 h-8 sm:w-9 sm:h-9 object-contain"
+      />
+    );
+  }
+
+  // Known local crisp icons handled by TechIcon
+  const lower = (skill.name || '').toLowerCase();
+  const hasBuiltInIcon =
+    /(c\+\+|python|javascript|typescript|html|css|react|next|node|express|vite|tailwind|mongo|postgres|sql|firebase|git|postman|linux|bash|ejs|fastapi|figma|canva|npm|netlify|vercel|vs code|vscode|java|data structures|algorithms|system design|operating systems|computer networks|oop|responsive)/.test(
+      lower
+    );
+
+  if (!hasBuiltInIcon && !cdnFailed && skill.name) {
+    const slug = lower.replace(/[^a-z0-9]/g, '');
+    if (slug) {
+      return (
+        <img
+          src={`https://cdn.simpleicons.org/${slug}`}
+          alt={skill.name}
+          onError={() => setCdnFailed(true)}
+          className="w-8 h-8 sm:w-9 sm:h-9 object-contain"
+        />
+      );
+    }
+  }
+
+  return <TechIcon name={skill.name} className="w-8 h-8 sm:w-9 sm:h-9" />;
+}
+
+function SimpleGreetingVisual({ compact = false, imageUrl }) {
   return (
     <div className="flex items-center justify-center select-none shrink-0">
       <div
@@ -64,8 +111,8 @@ function SimpleGreetingVisual({ compact = false }) {
         }
       >
         <img
-          src="https://media1.tenor.com/m/tZjlOSqDtmEAAAAC/ackerman-levi-rage.gif"
-          alt="Levi Ackerman animated GIF"
+          src={imageUrl || 'https://media1.tenor.com/m/tZjlOSqDtmEAAAAC/ackerman-levi-rage.gif'}
+          alt="About visual"
           className="w-full h-full object-cover object-center"
         />
       </div>
@@ -81,6 +128,21 @@ export function AboutPage() {
     canonical: 'https://tanujagrawal.dev/about',
   });
 
+  const { data: about } = useAboutData();
+  const { data: hero } = useHeroData();
+  const { data: experiences } = useExperienceData();
+  const { data: educationList } = useEducationData();
+  const { data: skills } = useSkillsData();
+
+  const groupedSkills = Object.values(
+    skills.reduce((acc, skill) => {
+      const cat = skill.category || 'Other';
+      if (!acc[cat]) acc[cat] = { id: cat, category: cat, skills: [] };
+      acc[cat].skills.push(skill);
+      return acc;
+    }, {})
+  );
+
   return (
     <div className="pt-6 pb-8 space-y-14">
       {/* 1. About Hero + Greeting Visual */}
@@ -89,21 +151,21 @@ export function AboutPage() {
           <div className="lg:col-span-7 space-y-6">
             <div className="flex items-center gap-4">
               <h1 className="font-display text-5xl sm:text-6xl font-medium tracking-[-0.04em] text-zinc-950 dark:text-white lowercase">
-                about
+                {about?.heading || 'about'}
               </h1>
               <div className="lg:hidden">
-                <SimpleGreetingVisual compact />
+                <SimpleGreetingVisual compact imageUrl={about?.profileImage} />
               </div>
             </div>
 
             <p className="font-display text-xl sm:text-2xl font-normal leading-[1.35] tracking-[-0.025em] text-zinc-700 dark:text-zinc-300">
-              i&apos;m an AI engineering student, full-stack developer, and problem solver obsessed
-              with building fast, reliable software.
+              {about?.introduction ||
+                "i'm an AI engineering student, full-stack developer, and problem solver obsessed with building fast, reliable software."}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href={personalInfo.resumeUrl}
+                href={hero?.resumeUrl || personalInfo.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-white/25 text-xs font-sans font-medium text-zinc-900 dark:text-zinc-100 hover:border-zinc-950 dark:hover:border-white hover:bg-zinc-100/70 dark:hover:bg-white/5 transition-all"
@@ -116,7 +178,7 @@ export function AboutPage() {
           </div>
 
           <div className="hidden lg:flex lg:col-span-5 justify-end">
-            <SimpleGreetingVisual />
+            <SimpleGreetingVisual imageUrl={about?.profileImage} />
           </div>
         </div>
       </section>
@@ -131,7 +193,7 @@ export function AboutPage() {
                 <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
               </div>
               <p className="font-display text-lg sm:text-xl font-medium text-zinc-950 dark:text-white">
-                CreatoKite
+                {experiences[0]?.company || 'CreatoKite'}
               </p>
             </div>
 
@@ -141,7 +203,7 @@ export function AboutPage() {
                 <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 flex-1" />
               </div>
               <p className="font-display text-xl font-medium text-zinc-950 dark:text-white">
-                India (IST)
+                {about?.location || 'India (IST)'}
               </p>
             </div>
 
@@ -152,7 +214,7 @@ export function AboutPage() {
               </div>
               <p className="font-display text-lg sm:text-xl font-medium text-zinc-950 dark:text-white inline-flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-                <span>Available</span>
+                <span>{hero?.availabilityStatus || 'Available'}</span>
               </p>
             </div>
           </div>
@@ -193,11 +255,17 @@ export function AboutPage() {
             </div>
 
             <h2 className="font-display text-xl sm:text-2xl font-normal leading-[1.45] tracking-[-0.02em] text-zinc-900 dark:text-zinc-100">
-              I&apos;m {personalInfo.name}.
-              <br />
-              A full-stack developer and B.Tech Artificial Intelligence student at MITS Gwalior
-              focused on building scalable web architectures, practical AI software, and clean
-              interfaces that feel intentional from database query to final pixel.
+              {about?.description && about.description !== personalInfo.bio ? (
+                about.description
+              ) : (
+                <>
+                  I&apos;m {hero?.name || personalInfo.name}.
+                  <br />
+                  A full-stack developer and B.Tech Artificial Intelligence student at MITS Gwalior
+                  focused on building scalable web architectures, practical AI software, and clean
+                  interfaces that feel intentional from database query to final pixel.
+                </>
+              )}
             </h2>
           </div>
         </section>
@@ -223,7 +291,7 @@ export function AboutPage() {
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-lg bg-white border border-zinc-200 dark:border-zinc-800 p-1 flex items-center justify-center shrink-0 mt-0.5 overflow-hidden">
                     <img
-                      src="/creatokite-logo.png"
+                      src={exp.logo || '/creatokite-logo.png'}
                       alt={`${exp.company} Logo`}
                       loading="lazy"
                       decoding="async"
@@ -235,7 +303,18 @@ export function AboutPage() {
                       {exp.company}
                     </h3>
                     <p className="text-xs font-sans text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      {exp.role}
+                      {(() => {
+                        const extra = Array.isArray(exp.roles)
+                          ? exp.roles.map((r) => r.title).filter(Boolean)
+                          : [];
+                        if (extra.length === 0) return exp.role;
+                        const all =
+                          exp.role &&
+                          !extra.some((t) => t.toLowerCase() === exp.role.trim().toLowerCase())
+                            ? [...extra, exp.role]
+                            : extra;
+                        return all.join(' → ');
+                      })()}
                     </p>
                   </div>
                 </div>
@@ -246,37 +325,36 @@ export function AboutPage() {
               </div>
             ))}
 
-            <div className="relative py-7 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-start">
-              <div className="font-sans text-base sm:text-lg font-medium text-zinc-900 dark:text-zinc-100">
-                {personalInfo.education.period}
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1 flex items-center justify-center shrink-0 mt-0.5">
-                  <img
-                    src="/mits-logo.png"
-                    alt="MITS Gwalior Logo"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain"
-                  />
+            {educationList.map((edu, idx) => (
+              <div key={edu.id || idx} className="relative py-7 grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-start">
+                <div className="font-sans text-base sm:text-lg font-medium text-zinc-900 dark:text-zinc-100">
+                  {edu.startDate || '2025'} – {edu.currentlyStudying ? 'Present' : edu.endDate || '2029'}
                 </div>
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-white">
-                    MITS Gwalior
-                  </h3>
-                  <p className="text-xs font-sans text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    {personalInfo.education.degree}
-                  </p>
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1 flex items-center justify-center shrink-0 mt-0.5">
+                    <img
+                      src={edu.logo || '/mits-logo.png'}
+                      alt={edu.institution}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-white">
+                      {edu.institution}
+                    </h3>
+                    <p className="text-xs font-sans text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      {edu.degree}
+                    </p>
+                  </div>
                 </div>
+                <p className="text-xs sm:text-sm font-sans leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  {edu.description || `CGPA: ${edu.grade || personalInfo.education.cgpa}`}
+                </p>
+                <CrosshairTarget className="hidden md:flex absolute -bottom-3.5 right-8 bg-white dark:bg-black" />
               </div>
-              <p className="text-xs sm:text-sm font-sans leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Currently in <span className="text-zinc-900 dark:text-zinc-100 font-medium">{personalInfo.education.semester}</span>
-                {' '}&bull;{' '}
-                First Year CGPA:{' '}
-                <span className="text-zinc-950 dark:text-white font-semibold">{personalInfo.education.cgpa}</span>
-              </p>
-              <CrosshairTarget className="hidden md:flex absolute -bottom-3.5 right-8 bg-white dark:bg-black" />
-            </div>
+            ))}
           </div>
         </section>
       </RevealSection>
@@ -290,7 +368,7 @@ export function AboutPage() {
           </div>
 
           <div className="space-y-14">
-            {techStackCategories.map((group) => (
+            {groupedSkills.map((group) => (
               <div key={group.id} className="relative space-y-6 pb-4">
                 <h3 className="font-display text-2xl font-medium tracking-tight text-zinc-950 dark:text-white">
                   {group.category}
@@ -300,9 +378,9 @@ export function AboutPage() {
                   {group.skills.map((skill) => {
                     const level = SKILL_LEVEL[skill.name] ?? 2;
                     return (
-                      <div key={skill.name} className="group/skill flex flex-col gap-2 sm:gap-3 min-w-0">
+                      <div key={skill.id || skill.name} className="group/skill flex flex-col gap-2 sm:gap-3 min-w-0">
                         <div className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-start transition-transform duration-300 group-hover/skill:scale-110">
-                          <TechIcon name={skill.name} className="w-8 h-8 sm:w-9 sm:h-9" />
+                          <SkillIconDisplay skill={skill} />
                         </div>
 
                         <div className="space-y-1 min-w-0">
@@ -327,7 +405,7 @@ export function AboutPage() {
                           </div>
 
                           <div className="font-mono text-[11px] text-zinc-500 dark:text-[#666666] lowercase">
-                            {skill.type} &bull; {skill.level}
+                            {skill.level || 'core'}
                           </div>
                         </div>
                       </div>
