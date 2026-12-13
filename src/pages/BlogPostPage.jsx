@@ -13,6 +13,7 @@ import {
 import { useBlogPostData, useBlogsData } from '../hooks/usePortfolioCMS';
 import { useSEO } from '../hooks/useSEO';
 import { useRealtimeCounter } from '../hooks/useRealtimeCounter';
+import { normalizeBlogHtml } from '../utils/markdownParser';
 
 function renderInlineFormatting(text) {
   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
@@ -195,8 +196,8 @@ export function BlogPostPage() {
       {/* Article Body */}
       {note.contentHtml ? (
         <div
-          className="prose dark:prose-invert max-w-none text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed space-y-4"
-          dangerouslySetInnerHTML={{ __html: note.contentHtml }}
+          className="text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed space-y-4 [&_h1]:text-2xl [&_h1]:sm:text-3xl [&_h1]:font-bold [&_h1]:text-zinc-950 [&_h1]:dark:text-white [&_h1]:font-display [&_h1]:pt-4 [&_h2]:text-lg [&_h2]:sm:text-xl [&_h2]:font-bold [&_h2]:text-zinc-950 [&_h2]:dark:text-white [&_h2]:font-display [&_h2]:pt-5 [&_h2]:border-t [&_h2]:border-zinc-200 [&_h2]:dark:border-zinc-800/80 [&_h3]:text-base [&_h3]:sm:text-lg [&_h3]:font-semibold [&_h3]:text-zinc-900 [&_h3]:dark:text-zinc-100 [&_h3]:pt-3 [&_strong]:font-semibold [&_strong]:text-zinc-950 [&_strong]:dark:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_hr]:border-zinc-200 [&_hr]:dark:border-zinc-800 [&_hr]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-zinc-600 [&_blockquote]:dark:text-zinc-400 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-zinc-100 [&_code]:dark:bg-zinc-900 [&_code]:font-mono [&_code]:text-[12px] [&_pre]:p-4 [&_pre]:rounded-xl [&_pre]:bg-zinc-950 [&_pre]:text-zinc-100 [&_pre]:overflow-x-auto [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-emerald-600 [&_a]:dark:text-emerald-400 [&_a]:underline [&_img]:rounded-xl [&_img]:my-4"
+          dangerouslySetInnerHTML={{ __html: normalizeBlogHtml(note.contentHtml) }}
         />
       ) : (
       <div className="space-y-4 text-sm sm:text-[15px] text-zinc-700 dark:text-zinc-300 leading-relaxed">

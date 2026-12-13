@@ -5,6 +5,7 @@ import { AboutBento } from '../sections/AboutBento';
 import { ExperienceSection } from '../sections/ExperienceSection';
 import { ProjectsSection } from '../sections/ProjectsSection';
 import { EducationSection } from '../sections/EducationSection';
+import { GitHubActivity } from '../sections/GitHubActivity';
 import { RevealSection } from '../components/ui/RevealSection';
 import { useSEO } from '../hooks/useSEO';
 
@@ -40,6 +41,9 @@ export function HomePage({
       </RevealSection>
       <RevealSection delay={40}>
         <EducationSection />
+      </RevealSection>
+      <RevealSection delay={40}>
+        <GitHubActivity />
       </RevealSection>
     </div>
   );

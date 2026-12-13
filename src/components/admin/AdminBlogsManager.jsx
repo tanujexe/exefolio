@@ -14,6 +14,7 @@ import {
 import { upsertCollectionItem, deleteCollectionItem } from '../../services/cmsService';
 import { ImageField } from './ImageField';
 import { RichTextEditor } from './RichTextEditor';
+import { normalizeBlogHtml } from '../../utils/markdownParser';
 
 const inputCls =
   'w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-white/30 focus:outline-none focus:border-white/30';
@@ -75,12 +76,13 @@ export default function AdminBlogsManager({ blogs = [], blogViews = {}, onSaved 
         throw new Error(`Slug "${slug}" is already used by another post.`);
       }
 
-      const contentSource = editing.contentHtml || editing.content || '';
-      const computedReadTime = editing.readTime?.trim() || estimateReadingTime(contentSource);
+      const normalizedHtml = normalizeBlogHtml(editing.contentHtml || editing.content || '');
+      const computedReadTime = editing.readTime?.trim() || estimateReadingTime(normalizedHtml);
       const { id, ...payload } = editing;
 
       await upsertCollectionItem('blogs', id || slug, {
         ...payload,
+        contentHtml: normalizedHtml,
         slug,
         readTime: computedReadTime,
         published: Boolean(payload.published),
@@ -483,8 +485,10 @@ export default function AdminBlogsManager({ blogs = [], blogViews = {}, onSaved 
             <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white">{preview.title}</h1>
             {preview.subtitle && <p className="text-base text-white/60">{preview.subtitle}</p>}
             <div
-              className="prose prose-invert max-w-none text-sm text-white/80 leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: preview.contentHtml || preview.content || '' }}
+              className="max-w-none text-sm text-white/80 leading-relaxed space-y-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-white [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:pt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-white [&_strong]:font-semibold [&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1 [&_hr]:border-white/15 [&_hr]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-4 [&_blockquote]:italic [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-white/10 [&_code]:font-mono [&_code]:text-xs [&_pre]:p-3 [&_pre]:rounded-xl [&_pre]:bg-black/60 [&_pre]:overflow-x-auto [&_a]:text-emerald-400 [&_a]:underline"
+              dangerouslySetInnerHTML={{
+                __html: normalizeBlogHtml(preview.contentHtml || preview.content || ''),
+              }}
             />
           </div>
         </div>
