@@ -82,45 +82,45 @@ export const projects = [
     ],
     challengesAndLearnings: "Designing health tech applications requires responsible UX: ensuring users never confuse an AI probability score with a doctor's diagnosis, requiring contextual disclaimer banners and actionable next steps."
   },
-  {
-    slug: "ecommerce-inventory",
-    title: "VendorHub — Multi-Vendor E-Commerce & Inventory Suite",
-    badge: "Enterprise Full-Stack Architecture",
-    category: "Full-Stack & Systems",
-    year: "2026",
-    summary: "Robust full-stack multi-vendor commerce engine applying strict Object-Oriented Programming (OOP) service layers, 1-click checkout flow with payment nodes, role-based access control, and atomic inventory reconciliations.",
-    status: "live",
-    liveUrl: "https://vendor-hub-lemon.vercel.app/",
-    bannerUrl: "/vendorhub-banner.png",
-    role: "Full-Stack Developer",
-    featured: true,
-    highlight: "Strict OOP service classes for cart state, order workflows, and real-time stock sync",
-    techStack: ["Node.js", "Express.js", "React.js", "MongoDB", "OOP Principles", "JWT Auth", "RESTful APIs"],
-    problem: "Standard tutorial e-commerce apps tightly couple business logic inside route controllers, causing race conditions in stock decrementing, unmaintainable monolithic files, and redundant database round-trips.",
-    solution: "Engineered an enterprise-grade backend separating routing, controller, and OOP service classes for Authentication, Cart, and Inventory Management, complemented by an administrative inventory dashboard and optimized MongoDB aggregation pipelines.",
-    personalContributions: [
-      "Applied OOP principles to architect reusable service classes (AuthService, CartService, OrderProcessingService, InventoryManager) decoupling business logic from transport controllers.",
-      "Implemented secure role-based access control (Admin, Vendor, Customer) with JWT token rotation and session management.",
-      "Formulated atomic MongoDB update queries preventing stock overselling during concurrent checkout transactions.",
-      "Optimized query projections and API payload structures, eliminating redundant field transfers and improving client rendering performance."
-    ],
-    features: [
-      "Role-Based Authentication (Customer vs Store Admin)",
-      "Atomic Inventory Stock Decrements & Low-Stock Alerts",
-      "Full Product Lifecycle CRUD with Category & Tag Filtering",
-      "Persistent Cart State Management & Checkout Workflows",
-      "Clean RESTful API Architecture with Comprehensive Error Handlers"
-    ],
-    technicalDecisions: [
-      {
-        decision: "OOP Service-Oriented Architecture",
-        reason: "Allowed business operations such as 'applyCoupon' and 'reconcileInventory' to be unit-tested in isolation without mocking HTTP request/response objects."
-      },
-      {
-        decision: "Atomic Inventory Updates",
-        reason: "Utilized MongoDB $inc operators with conditional operators ($gte) to ensure stock can never dip below zero even under simultaneous clicks."
-      }
-    ],
-    challengesAndLearnings: "Learned the critical difference between quick scripting and real software architecture: utilizing OOP encapsulation made adding order status transitions trivial without breaking cart calculations."
-  }
+  // {
+  //   slug: "ecommerce-inventory",
+  //   title: "VendorHub — Multi-Vendor E-Commerce & Inventory Suite",
+  //   badge: "Enterprise Full-Stack Architecture",
+  //   category: "Full-Stack & Systems",
+  //   year: "2026",
+  //   summary: "Robust full-stack multi-vendor commerce engine applying strict Object-Oriented Programming (OOP) service layers, 1-click checkout flow with payment nodes, role-based access control, and atomic inventory reconciliations.",
+  //   status: "live",
+  //   liveUrl: "https://vendor-hub-lemon.vercel.app/",
+  //   bannerUrl: "/vendorhub-banner.png",
+  //   role: "Full-Stack Developer",
+  //   featured: true,
+  //   highlight: "Strict OOP service classes for cart state, order workflows, and real-time stock sync",
+  //   techStack: ["Node.js", "Express.js", "React.js", "MongoDB", "OOP Principles", "JWT Auth", "RESTful APIs"],
+  //   problem: "Standard tutorial e-commerce apps tightly couple business logic inside route controllers, causing race conditions in stock decrementing, unmaintainable monolithic files, and redundant database round-trips.",
+  //   solution: "Engineered an enterprise-grade backend separating routing, controller, and OOP service classes for Authentication, Cart, and Inventory Management, complemented by an administrative inventory dashboard and optimized MongoDB aggregation pipelines.",
+  //   personalContributions: [
+  //     "Applied OOP principles to architect reusable service classes (AuthService, CartService, OrderProcessingService, InventoryManager) decoupling business logic from transport controllers.",
+  //     "Implemented secure role-based access control (Admin, Vendor, Customer) with JWT token rotation and session management.",
+  //     "Formulated atomic MongoDB update queries preventing stock overselling during concurrent checkout transactions.",
+  //     "Optimized query projections and API payload structures, eliminating redundant field transfers and improving client rendering performance."
+  //   ],
+  //   features: [
+  //     "Role-Based Authentication (Customer vs Store Admin)",
+  //     "Atomic Inventory Stock Decrements & Low-Stock Alerts",
+  //     "Full Product Lifecycle CRUD with Category & Tag Filtering",
+  //     "Persistent Cart State Management & Checkout Workflows",
+  //     "Clean RESTful API Architecture with Comprehensive Error Handlers"
+  //   ],
+  //   technicalDecisions: [
+  //     {
+  //       decision: "OOP Service-Oriented Architecture",
+  //       reason: "Allowed business operations such as 'applyCoupon' and 'reconcileInventory' to be unit-tested in isolation without mocking HTTP request/response objects."
+  //     },
+  //     {
+  //       decision: "Atomic Inventory Updates",
+  //       reason: "Utilized MongoDB $inc operators with conditional operators ($gte) to ensure stock can never dip below zero even under simultaneous clicks."
+  //     }
+  //   ],
+  //   challengesAndLearnings: "Learned the critical difference between quick scripting and real software architecture: utilizing OOP encapsulation made adding order status transitions trivial without breaking cart calculations."
+  // }
 ];

@@ -13,7 +13,6 @@ export const achievements = [
     id: "algorithmic-problem-solving",
     title: "150+ Algorithmic Problems Solved (C++)",
     category: "Data Structures & Algorithmic Rigor",
-    year: "2025 – Present",
     description: "Built strong computational problem-solving and algorithmic thinking by solving over 150+ Data Structures & Algorithms problems in C++, spanning dynamic programming, graph traversals (BFS/DFS), trees, and optimization.",
     metrics: "150+ Solved",
     icon: "Brain",
