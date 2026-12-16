@@ -28,16 +28,41 @@ export function ProjectsSection() {
         Production platforms, AI prototypes, and full-stack systems.
       </p>
 
-      {/* Projects List/Grid */}
-      <div className="space-y-4">
-        {(() => {
-          const sorted = [...projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-          const featured = sorted.filter((p) => p.featured === true);
-          const list = featured.length > 0 ? featured : sorted.filter((p) => p.slug !== 'ecommerce-inventory');
-          return list.map((project) => (
-            <ProjectCard key={project.id || project.slug} project={project} />
-          ));
-        })()}
+      {/* 2-Column Editorial Hairline Grid */}
+      <div className="relative border-t border-l border-r border-zinc-200 dark:border-zinc-800/80 rounded-xl overflow-hidden">
+        {/* Subtle Corner Crosshairs */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden sm:block absolute top-1.5 left-1.5 text-[10px] font-mono leading-none text-zinc-400 dark:text-zinc-600 z-10 select-none"
+        >
+          +
+        </span>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden sm:block absolute top-1.5 right-1.5 text-[10px] font-mono leading-none text-zinc-400 dark:text-zinc-600 z-10 select-none"
+        >
+          +
+        </span>
+
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          {(() => {
+            const sorted = [...projects].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            const featured = sorted.filter((p) => p.featured === true);
+            const list =
+              featured.length > 0
+                ? featured
+                : sorted.filter((p) => p.slug !== 'ecommerce-inventory');
+
+            return list.map((project, idx) => (
+              <div
+                key={project.id || project.slug}
+                className="border-b border-zinc-200 dark:border-zinc-800/80 md:odd:border-r"
+              >
+                <ProjectCard project={project} variant="editorial" index={idx} />
+              </div>
+            ));
+          })()}
+        </div>
       </div>
     </section>
   );

@@ -9,13 +9,14 @@ import {
   Cpu,
   BookOpen,
   Activity,
-  RefreshCw
+  RefreshCw,
+  Clock,
 } from 'lucide-react';
-import { useLocalTime } from '../hooks/useLocalTime';
+import { useVisitorTimeDiff } from '../hooks/useLocalTime';
 import { useActivityData } from '../hooks/usePortfolioCMS';
 
 export function AboutBento() {
-  const localTime = useLocalTime();
+  const { visitorTime, indiaTime, diffLabel } = useVisitorTimeDiff();
   const { data: activity } = useActivityData();
   const [isPinging, setIsPinging] = useState(false);
   const [latency, setLatency] = useState(null);
@@ -149,20 +150,26 @@ export function AboutBento() {
           </div>
 
           <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-sans font-bold text-sm text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {localTime || activity?.timezoneLabel || 'IST'}
+            <div className="flex items-center gap-1.5 flex-wrap font-sans [font-feature-settings:'zero'_0] [font-variant-numeric:normal]">
+              <Clock className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
+              <span className="font-sans font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 tracking-tight tabular-nums">
+                {visitorTime || '00:00:00'}
               </span>
-              <span className="text-[10px] font-sans text-zinc-400 uppercase">
-                {activity?.timezoneLabel || 'IST'}
-              </span>
+              {diffLabel && (
+                <span className="text-[11px] font-sans text-zinc-500 dark:text-zinc-400">
+                  &quot;{diffLabel}&quot;
+                </span>
+              )}
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono mt-0.5">
-              <span className="relative flex h-1.5 w-1.5">
+            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-sans [font-feature-settings:'zero'_0] [font-variant-numeric:normal] mt-1">
+              <span className="relative flex h-1.5 w-1.5 shrink-0">
                 <span className="animate-radar-pulse absolute inline-flex h-full w-full rounded-full bg-zinc-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-zinc-900 dark:bg-white"></span>
               </span>
-              <span>{activity?.locationLabel || 'Gwalior, India'}</span>
+              <span className="truncate">
+                {activity?.locationLabel || 'Gwalior, India'}
+                {indiaTime ? ` · ${indiaTime} IST` : ''}
+              </span>
             </div>
           </div>
         </div>
