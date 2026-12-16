@@ -143,11 +143,11 @@ export function Hero({ onOpenResume }) {
         {/* Primary CTAs */}
         <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-2 pt-1 sm:pt-0">
           <Link
-            to={hero?.secondaryCtaLink || '/contact'}
+            to="/contact"
             className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-sans font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition active:scale-95"
           >
             <Mail className="w-3.5 h-3.5" />
-            <span>{hero?.secondaryCtaText || 'Contact'}</span>
+            <span>Contact</span>
           </Link>
 
           <a
