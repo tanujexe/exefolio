@@ -13,7 +13,7 @@ export const personalInfo = {
   githubUsername: "tanujexe",
   linkedin: "https://www.linkedin.com/in/tanuj-agrawal-19b609378/",
   instagram: "https://www.instagram.com/tanuj_agrawal.1/",
-  resumeUrl: "https://docs.google.com/document/d/105wDWfozyYEMwHP0khkEKhlPAgA_3Q89Rj0-vRL01-Y/edit?usp=sharing",
+  resumeUrl: "https://drive.google.com/file/d/1qC_93iaBtP2gdbktTRf02zF0Ja7CBgIE/view?usp=drive_link",
   resumePdfUrl: "/resume.pdf",
   education: {
     institution: "Madhav Institute of Technology and Science (MITS)",
