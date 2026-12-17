@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { ArrowUpRight, RefreshCw, AlertCircle } from 'lucide-react';
 import { GithubIcon } from '../components/ui/Icons';
 
@@ -29,6 +29,7 @@ export function GitHubActivity() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [hoveredDay, setHoveredDay] = useState(null);
+  const scrollContainerRef = useRef(null);
 
   const fetchCalendar = useCallback(async () => {
     setLoading(true);
@@ -53,6 +54,12 @@ export function GitHubActivity() {
     fetchCalendar();
   }, [fetchCalendar]);
 
+  useEffect(() => {
+    if (!loading && weeks.length > 0 && scrollContainerRef.current) {
+      scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth;
+    }
+  }, [loading, weeks.length]);
+
   const monthLabels = useMemo(() => {
     const labels = [];
     let lastMonth = -1;
@@ -74,10 +81,10 @@ export function GitHubActivity() {
   return (
     <section id="github-activity" className="py-6 space-y-4">
       {/* Section Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-[220px]">
           <GithubIcon className="w-5 h-5 text-zinc-900 dark:text-white shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white font-display truncate">
+          <h2 className="text-base sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white font-display leading-snug sm:truncate">
             {loading
               ? 'GitHub Contributions'
               : `${total.toLocaleString()} contributions in the last year`}
@@ -107,7 +114,7 @@ export function GitHubActivity() {
       </div>
 
       {/* Contribution Heatmap Card */}
-      <div className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/70 p-4 sm:p-5 shadow-xs">
+      <div className="rounded-2xl border border-zinc-200/90 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/70 p-3.5 sm:p-5 shadow-xs">
         {loading ? (
           <div className="space-y-3 animate-pulse">
             <div className="h-3 w-48 rounded bg-zinc-200 dark:bg-zinc-800" />
@@ -130,16 +137,21 @@ export function GitHubActivity() {
           </div>
         ) : (
           <div className="space-y-3">
-            {/* Scrollable Calendar Grid for small screens */}
-            <div className="overflow-x-auto pb-1">
-              <div className="inline-block min-w-max">
+            {/* Scrollable Calendar Grid on small screens, full-width fluid grid on md+ */}
+            <div
+              ref={scrollContainerRef}
+              className="overflow-x-auto pb-1.5 md:overflow-visible md:pb-0"
+            >
+              <div className="min-w-[660px] md:min-w-0 w-full">
                 {/* Month Labels Row */}
-                <div className="relative h-4 mb-1 ml-7 text-[10px] font-sans text-zinc-500 dark:text-zinc-400">
+                <div className="relative h-4 mb-1 ml-8 text-[10px] font-sans text-zinc-500 dark:text-zinc-400">
                   {monthLabels.map((m) => (
                     <span
                       key={`${m.label}-${m.weekIndex}`}
-                      className="absolute top-0"
-                      style={{ left: `${m.weekIndex * 14}px` }}
+                      className="absolute top-0 whitespace-nowrap"
+                      style={{
+                        left: weeks.length > 0 ? `${(m.weekIndex / weeks.length) * 100}%` : 0,
+                      }}
                     >
                       {m.label}
                     </span>
@@ -147,22 +159,22 @@ export function GitHubActivity() {
                 </div>
 
                 {/* Day Labels + 53-Week Grid */}
-                <div className="flex items-start gap-2">
+                <div className="flex items-stretch gap-2">
                   {/* Mon / Wed / Fri Labels */}
-                  <div className="grid grid-rows-7 gap-[3px] text-[10px] font-sans text-zinc-500 dark:text-zinc-400 leading-[11px] pt-[1px] select-none w-5 shrink-0">
-                    <span className="h-[11px]" />
-                    <span className="h-[11px]">Mon</span>
-                    <span className="h-[11px]" />
-                    <span className="h-[11px]">Wed</span>
-                    <span className="h-[11px]" />
-                    <span className="h-[11px]">Fri</span>
-                    <span className="h-[11px]" />
+                  <div className="grid grid-rows-7 gap-[2px] sm:gap-[3px] text-[10px] font-sans text-zinc-500 dark:text-zinc-400 select-none w-6 shrink-0 items-center leading-none">
+                    <span />
+                    <span>Mon</span>
+                    <span />
+                    <span>Wed</span>
+                    <span />
+                    <span>Fri</span>
+                    <span />
                   </div>
 
                   {/* Weeks */}
-                  <div className="flex gap-[3px]">
+                  <div className="flex-1 grid grid-flow-col auto-cols-fr gap-[2px] sm:gap-[3px]">
                     {weeks.map((week, wIdx) => (
-                      <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
+                      <div key={wIdx} className="grid grid-rows-7 gap-[2px] sm:gap-[3px]">
                         {(week.contributionDays || []).map((day) => {
                           const cls = LEVEL_CLASSES[day.contributionLevel] || LEVEL_CLASSES.NONE;
                           const tip = formatDayTooltip(day);
@@ -175,7 +187,7 @@ export function GitHubActivity() {
                               onMouseEnter={() => setHoveredDay(day)}
                               onFocus={() => setHoveredDay(day)}
                               onClick={() => setHoveredDay(day)}
-                              className={`w-[11px] h-[11px] rounded-[2px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-zinc-400 dark:hover:ring-white/60 focus:outline-none ${cls}`}
+                              className={`w-full aspect-square rounded-[2px] transition-transform duration-150 hover:scale-125 hover:ring-1 hover:ring-zinc-400 dark:hover:ring-white/60 focus:outline-none ${cls}`}
                             />
                           );
                         })}
@@ -187,14 +199,14 @@ export function GitHubActivity() {
             </div>
 
             {/* Bottom Legend + Interactive Hover Info */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-sans text-zinc-500 dark:text-zinc-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-[11px] font-sans text-zinc-500 dark:text-zinc-400">
               <span className="truncate">
                 {hoveredDay
                   ? formatDayTooltip(hoveredDay)
                   : 'Hover or tap any square to see daily contributions'}
               </span>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
                 <span>Less</span>
                 <span className={`w-[11px] h-[11px] rounded-[2px] ${LEVEL_CLASSES.NONE}`} />
                 <span className={`w-[11px] h-[11px] rounded-[2px] ${LEVEL_CLASSES.FIRST_QUARTILE}`} />
