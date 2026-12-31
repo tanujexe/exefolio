@@ -5,6 +5,7 @@ import {
   getPublishedBlogBySlug,
   getProjectBySlug,
 } from '../services/cmsService';
+import { isFirebaseConfigured } from '../lib/firebase';
 import { personalInfo } from '../data/personalInfo';
 import { projects as localProjects } from '../data/projects';
 import { experiences as localExperiences } from '../data/experience';
@@ -21,7 +22,9 @@ if (typeof window !== 'undefined') {
 
 function useFirestoreDoc(docId, fallback) {
   const cacheKey = `doc:${docId}`;
-  const [data, setData] = useState(() => memoryCache.get(cacheKey) || fallback);
+  const [data, setData] = useState(
+    () => memoryCache.get(cacheKey) ?? (isFirebaseConfigured ? {} : fallback)
+  );
   const [loading, setLoading] = useState(!memoryCache.has(cacheKey));
 
   useEffect(() => {
@@ -29,10 +32,15 @@ function useFirestoreDoc(docId, fallback) {
     const load = () => {
       getPortfolioDoc(docId)
         .then((res) => {
-          if (!active || !res) return;
-          const merged = { ...fallback, ...res };
-          memoryCache.set(cacheKey, merged);
-          setData(merged);
+          if (!active) return;
+          if (res) {
+            memoryCache.set(cacheKey, res);
+            setData(res);
+          } else if (!isFirebaseConfigured) {
+            setData(fallback);
+          } else {
+            setData({});
+          }
         })
         .catch(() => {})
         .finally(() => {
@@ -52,7 +60,9 @@ function useFirestoreDoc(docId, fallback) {
 
 function useFirestoreList(name, options, fallback) {
   const cacheKey = `list:${name}:${options.onlyPublished ? 'pub' : 'all'}`;
-  const [data, setData] = useState(() => memoryCache.get(cacheKey) || fallback);
+  const [data, setData] = useState(
+    () => memoryCache.get(cacheKey) ?? (isFirebaseConfigured ? [] : fallback)
+  );
   const [loading, setLoading] = useState(!memoryCache.has(cacheKey));
 
   useEffect(() => {
@@ -60,7 +70,7 @@ function useFirestoreList(name, options, fallback) {
     const load = () => {
       listCollection(name, options)
         .then((res) => {
-          if (!active || !Array.isArray(res) || res.length === 0) return;
+          if (!active || !Array.isArray(res)) return;
           memoryCache.set(cacheKey, res);
           setData(res);
         })
@@ -214,16 +224,18 @@ export function useProjectsData() {
 }
 
 export function useProjectBySlugData(slug) {
-  const fallback = localProjects.find((p) => p.slug === slug) || null;
+  const fallback = isFirebaseConfigured
+    ? null
+    : localProjects.find((p) => p.slug === slug) || null;
   const [project, setProject] = useState(fallback);
-  const [loading, setLoading] = useState(!fallback);
+  const [loading, setLoading] = useState(isFirebaseConfigured ? true : !fallback);
 
   useEffect(() => {
     let active = true;
     if (!slug) return;
     getProjectBySlug(slug, false)
       .then((res) => {
-        if (active && res) setProject(res);
+        if (active) setProject(res || null);
       })
       .catch(() => {})
       .finally(() => {
@@ -246,16 +258,18 @@ export function useBlogsData() {
 }
 
 export function useBlogPostData(slug) {
-  const fallback = localBlogs.find((b) => b.id === slug || b.slug === slug) || null;
+  const fallback = isFirebaseConfigured
+    ? null
+    : localBlogs.find((b) => b.id === slug || b.slug === slug) || null;
   const [post, setPost] = useState(fallback);
-  const [loading, setLoading] = useState(!fallback);
+  const [loading, setLoading] = useState(isFirebaseConfigured ? true : !fallback);
 
   useEffect(() => {
     let active = true;
     if (!slug) return;
     getPublishedBlogBySlug(slug)
       .then((res) => {
-        if (active && res) setPost(res);
+        if (active) setPost(res || null);
       })
       .catch(() => {})
       .finally(() => {
