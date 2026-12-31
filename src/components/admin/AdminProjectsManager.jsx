@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Plus,
   Edit3,
@@ -38,6 +38,16 @@ export default function AdminProjectsManager({ projects = [], onSaved }) {
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
+  const formRef = useRef(null);
+
+  const openEditor = (item) => {
+    setEditing(item);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
 
   const startNew = () =>
     setEditing({
@@ -186,8 +196,9 @@ export default function AdminProjectsManager({ projects = [], onSaved }) {
 
       {editing && (
         <form
+          ref={formRef}
           onSubmit={handleSave}
-          className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 space-y-5"
+          className="scroll-mt-20 lg:scroll-mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 space-y-5"
         >
           <div className="flex items-center justify-between">
             <h4 className="font-heading text-base font-semibold text-white">
@@ -564,7 +575,7 @@ export default function AdminProjectsManager({ projects = [], onSaved }) {
                   )}
                   <button
                     type="button"
-                    onClick={() => setEditing(p)}
+                    onClick={() => openEditor(p)}
                     className="p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white"
                   >
                     <Edit3 className="w-3.5 h-3.5" />

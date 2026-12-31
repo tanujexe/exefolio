@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Plus,
   Edit3,
@@ -41,6 +41,20 @@ export default function AdminBlogsManager({ blogs = [], blogViews = {}, onSaved 
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
+  const formRef = useRef(null);
+
+  const scrollToForm = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
+
+  const openEditor = (item) => {
+    setEditing(item);
+    scrollToForm();
+  };
 
   const startNew = () =>
     setEditing({
@@ -173,8 +187,9 @@ export default function AdminBlogsManager({ blogs = [], blogViews = {}, onSaved 
 
       {editing && (
         <form
+          ref={formRef}
           onSubmit={handleSave}
-          className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 space-y-5"
+          className="scroll-mt-20 lg:scroll-mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6 space-y-5"
         >
           <div className="flex items-center justify-between">
             <h4 className="font-heading text-base font-semibold text-white">
@@ -448,7 +463,7 @@ export default function AdminBlogsManager({ blogs = [], blogViews = {}, onSaved 
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEditing(b)}
+                  onClick={() => openEditor(b)}
                   className="p-2 rounded-lg hover:bg-white/10 text-white/70 hover:text-white"
                 >
                   <Edit3 className="w-4 h-4" />
