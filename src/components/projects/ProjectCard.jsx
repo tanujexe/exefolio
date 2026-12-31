@@ -5,16 +5,19 @@ import { ProjectPreviewMockup } from './ProjectPreviewMockup';
 
 export function ProjectCard({ project, variant = 'default', index = 0 }) {
   const isLive = (project.status || '').toLowerCase() === 'live';
+  const trimmedBanner = typeof project.bannerUrl === 'string' ? project.bannerUrl.trim() : '';
+  const isBuiltInMockupSlug = ['creatokite', 'nirogyasathi', 'vendorhub', 'ecommerce-inventory'].includes(
+    project.slug
+  );
+  const isCustomBanner =
+    /^(https?:\/\/|data:image\/)/i.test(trimmedBanner) ||
+    (!isBuiltInMockupSlug && /^\//.test(trimmedBanner));
 
   if (variant === 'editorial') {
     const numLabel = String(index + 1).padStart(2, '0');
     const techList = Array.isArray(project.techStack) ? project.techStack : [];
     const visibleTech = techList.slice(0, 4);
     const extraCount = Math.max(0, techList.length - 4);
-    const isCustomBanner =
-      typeof project.bannerUrl === 'string' &&
-      /^(\/|https?:\/\/|data:image\/)/i.test(project.bannerUrl) &&
-      !['creatokite', 'nirogyasathi', 'vendorhub', 'ecommerce-inventory'].includes(project.slug);
 
     return (
       <div className="group relative flex flex-col justify-between p-4 sm:p-5 bg-white/60 dark:bg-zinc-950/60 hover:bg-white dark:hover:bg-zinc-900/50 transition-colors duration-300">
@@ -63,7 +66,7 @@ export function ProjectCard({ project, variant = 'default', index = 0 }) {
           <div className="border border-zinc-200 dark:border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-100 dark:bg-black/40 group-hover:border-zinc-300 dark:group-hover:border-zinc-700 transition-colors">
             {isCustomBanner ? (
               <img
-                src={project.bannerUrl}
+                src={trimmedBanner}
                 alt={project.title}
                 loading="lazy"
                 className="w-full aspect-video object-cover group-hover:scale-[1.02] transition-transform duration-500"
@@ -168,7 +171,16 @@ export function ProjectCard({ project, variant = 'default', index = 0 }) {
 
         {/* Visual Schematics / Live Preview Mockup with smooth hover scale */}
         <div className="border border-zinc-200 dark:border-zinc-800/80 rounded-xl overflow-hidden shadow-inner group-hover:border-zinc-300 dark:group-hover:border-zinc-700 transition-colors">
-          <ProjectPreviewMockup slug={project.slug} />
+          {isCustomBanner ? (
+            <img
+              src={trimmedBanner}
+              alt={project.title}
+              loading="lazy"
+              className="w-full aspect-video object-cover group-hover:scale-[1.02] transition-transform duration-500"
+            />
+          ) : (
+            <ProjectPreviewMockup slug={project.slug} />
+          )}
         </div>
 
         {/* Title & Summary */}
