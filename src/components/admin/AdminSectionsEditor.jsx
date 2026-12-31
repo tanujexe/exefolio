@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Save,
   Plus,
@@ -599,6 +599,16 @@ export function SkillsManager({ skills = [], onSaved }) {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
   const [filterCat, setFilterCat] = useState('All');
+  const formRef = useRef(null);
+
+  const openEditor = (item) => {
+    setEditing(item);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
 
   const categories = Array.from(
     new Set([...DEFAULT_CATEGORIES, ...skills.map((s) => s.category).filter(Boolean)])
@@ -689,7 +699,7 @@ export function SkillsManager({ skills = [], onSaved }) {
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className={cardCls}>
+        <form ref={formRef} onSubmit={handleSave} className={`${cardCls} scroll-mt-20 lg:scroll-mt-6`}>
           <h4 className="font-heading text-base font-semibold text-white mb-4">
             {editing.id ? 'Edit Skill' : 'New Skill'}
           </h4>
@@ -809,7 +819,7 @@ export function SkillsManager({ skills = [], onSaved }) {
               </button>
               <button
                 type="button"
-                onClick={() => setEditing(item)}
+                onClick={() => openEditor(item)}
                 className="p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -836,6 +846,16 @@ export function EducationManager({ education = [], onSaved }) {
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
+  const formRef = useRef(null);
+
+  const openEditor = (item) => {
+    setEditing(item);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
 
   const startNew = () =>
     setEditing({
@@ -897,7 +917,7 @@ export function EducationManager({ education = [], onSaved }) {
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className={cardCls}>
+        <form ref={formRef} onSubmit={handleSave} className={`${cardCls} scroll-mt-20 lg:scroll-mt-6`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
               <label className={labelCls}>Institution Name *</label>
@@ -1030,7 +1050,7 @@ export function EducationManager({ education = [], onSaved }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setEditing(edu)}
+                onClick={() => openEditor(edu)}
                 className="p-2 rounded-lg hover:bg-white/10 text-white/70 hover:text-white"
               >
                 <Edit3 className="w-4 h-4" />
@@ -1056,6 +1076,16 @@ export function ExperienceManager({ experiences = [], onSaved }) {
   const [techInput, setTechInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
+  const formRef = useRef(null);
+
+  const openEditor = (item) => {
+    setEditing(item);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
 
   const startNew = () =>
     setEditing({
@@ -1135,7 +1165,7 @@ export function ExperienceManager({ experiences = [], onSaved }) {
       </div>
 
       {editing && (
-        <form onSubmit={handleSave} className={cardCls}>
+        <form ref={formRef} onSubmit={handleSave} className={`${cardCls} scroll-mt-20 lg:scroll-mt-6`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>Company / Organization *</label>
@@ -1553,7 +1583,7 @@ export function ExperienceManager({ experiences = [], onSaved }) {
               </button>
               <button
                 type="button"
-                onClick={() => setEditing(exp)}
+                onClick={() => openEditor(exp)}
                 className="p-1.5 rounded-lg hover:bg-white/10 text-white/70"
               >
                 <Edit3 className="w-4 h-4" />
